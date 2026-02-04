@@ -11,6 +11,6 @@ abstract class AppModule {
 
   @preResolve
   Future<ValueValidatorService> providevalueValidator() async {
-    return await ValueValidatorService.loadFromAsset();
+    return await ValueValidatorService.loadAssets('iimjobs');
   }
 }

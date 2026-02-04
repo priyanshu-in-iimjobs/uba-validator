@@ -133,7 +133,7 @@ class _ModernNotificationSenderState extends State<ModernNotificationSender> {
                     filled: true,
                     fillColor: Colors.white,
                   ),
-                  value: selectedNotificationType,
+                  initialValue: selectedNotificationType,
                   hint: const Text("Choose type"),
                   items: notificationTypes
                       .map((t) => DropdownMenuItem(

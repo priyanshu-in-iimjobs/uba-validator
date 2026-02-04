@@ -32,6 +32,8 @@ class _HomeScreenState extends State<HomeScreen>
       TextEditingController(text: '234');
   EventValidatorService eventValidator = getIt<EventValidatorService>();
   ValueValidatorService valueValidator = getIt<ValueValidatorService>();
+  String defaultApp = 'iimjobs';
+  List<String> appList = ['iimjobs', 'hirist'];
 
   @override
   void initState() {
@@ -171,6 +173,21 @@ class _HomeScreenState extends State<HomeScreen>
               decoration: const InputDecoration(labelText: 'App Version'),
             ),
           ),
+          const SizedBox(width: 10),
+          SizedBox(
+            height: 50,
+            width: 100,
+            child: SimpleDropdown(
+              items: appList,
+              value: defaultApp,
+              onChanged: (val) async {
+                defaultApp = val ?? defaultApp;
+                valueValidator =
+                    await ValueValidatorService.loadAssets(defaultApp);
+                setState(() {});
+              },
+            ),
+          )
         ],
       ),
     );
@@ -497,5 +514,38 @@ curl --location 'http://test.collector.infoedge.com/collectorapi/v1/uba'
   /// Returns validation icon with tooltip
   Widget get errorWidget {
     return const Icon(Icons.cancel, color: Colors.red);
+  }
+}
+
+class SimpleDropdown extends StatelessWidget {
+  final String value;
+  final List<String> items;
+  final ValueChanged<String?> onChanged;
+
+  const SimpleDropdown({
+    super.key,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButton<String>(
+      value: value,
+      isExpanded: true,
+      items: items
+          .map(
+            (item) => DropdownMenuItem(
+              value: item,
+              child: Text(
+                item,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          )
+          .toList(),
+      onChanged: onChanged,
+    );
   }
 }
