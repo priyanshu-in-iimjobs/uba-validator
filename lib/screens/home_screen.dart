@@ -25,6 +25,8 @@ class _HomeScreenState extends State<HomeScreen>
   String searchQuery = '';
   String? _selectedEventName;
   String? _selectedSource;
+  bool _connected = false;
+  late final AnalyticsServer _server;
 
   final TextEditingController tenantIdController =
       TextEditingController(text: '8');
@@ -38,8 +40,11 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
-    final server = AnalyticsServer();
-    server.addListener((map) {
+    _server = AnalyticsServer();
+    _server.onConnectionChanged = (connected) {
+      setState(() => _connected = connected);
+    };
+    _server.addListener((map) {
       setState(() {
         if (map['type'] == 'analytics') {
           final schema = EventSchema.fromJson(map);
@@ -51,7 +56,13 @@ class _HomeScreenState extends State<HomeScreen>
         }
       });
     });
-    server.start();
+    _server.start();
+  }
+
+  @override
+  void dispose() {
+    _server.dispose();
+    super.dispose();
   }
 
   @override
@@ -68,6 +79,20 @@ class _HomeScreenState extends State<HomeScreen>
             ],
           ),
           actions: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+              child: Tooltip(
+                message: _connected ? 'Relay server connected' : 'Relay server disconnected',
+                child: Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _connected ? Colors.green : Colors.red,
+                  ),
+                ),
+              ),
+            ),
             IconButton(
               icon: const Icon(Icons.storage),
               tooltip: 'Clear All Logs',

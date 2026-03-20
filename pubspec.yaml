@@ -43,6 +43,10 @@ dependencies:
   get_it: ^8.2.0
   injectable: ^2.5.1
   aws_client: ^0.6.0
+  web_socket_channel: ^3.0.0
+  shelf: ^1.4.0
+  shelf_web_socket: ^2.0.0
+  shelf_static: ^1.1.0
 
 
 dev_dependencies:
