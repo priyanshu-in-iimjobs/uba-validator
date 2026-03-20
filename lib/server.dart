@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 typedef EventCallback = void Function(Map<String, dynamic>);
+String? ipAddressValue = InternetAddress.anyIPv4.address;
 
 class AnalyticsServer {
   final List<EventCallback> _listeners = [];
@@ -11,7 +12,7 @@ class AnalyticsServer {
   void addListener(EventCallback listener) => _listeners.add(listener);
 
   Future<void> start() async {
-    final server = await HttpServer.bind(InternetAddress.anyIPv4, 4040);
+    final server = await HttpServer.bind(InternetAddress.anyIPv6, 8080);
 
     await for (HttpRequest request in server) {
       if (WebSocketTransformer.isUpgradeRequest(request)) {
