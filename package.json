@@ -1,0 +1,9 @@
+{
+  "name": "uba-validator",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension that validates UBA events in the UBA inspector against saved screen specs",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

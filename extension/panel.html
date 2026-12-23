@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>UBA Validator</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <div id="conn" class="conn" role="status"></div>
+    <div class="bar">
+      <label class="sr" for="screen">Screen</label>
+      <select id="screen"></select>
+      <button data-action="lock" id="lock" title="Pin this screen: views no longer move the panel, events without pageName count here">Lock</button>
+      <button data-action="finish" title="Pending events on visited screens become Missing">Finish</button>
+      <button data-action="reset-all" title="Forget every event seen so far">Reset all</button>
+    </div>
+  </header>
+  <div id="notice" hidden></div>
+  <section id="form" hidden></section>
+  <main id="main"></main>
+  <details id="recent-box">
+    <summary>Recent UBA events</summary>
+    <ol id="recent" reversed></ol>
+  </details>
+  <footer>
+    <button data-action="new-screen">Add screen</button>
+    <button data-action="import-csv">Import CSV</button>
+    <button data-action="import-json">Import JSON</button>
+    <button data-action="export-json">Export JSON</button>
+    <button data-action="export-raw" title="Every UBA message as the app sent it, one per line">Export raw</button>
+    <input type="file" id="file" hidden>
+  </footer>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

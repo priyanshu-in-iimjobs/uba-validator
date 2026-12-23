@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "UBA Validator",
+  "version": "0.1.0",
+  "description": "Checks the UBA events in the UBA inspector against saved screen specs, live, in a side panel.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "sidePanel"],
+  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*", "http://10.111.0.64/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_title": "UBA Validator"},
+  "side_panel": {"default_path": "panel.html"},
+  "content_scripts": [
+    {"matches": ["http://localhost/*", "http://127.0.0.1/*", "http://10.111.0.64/*"],
+     "js": ["hook.js"], "run_at": "document_start", "world": "MAIN"},
+    {"matches": ["http://localhost/*", "http://127.0.0.1/*", "http://10.111.0.64/*"],
+     "js": ["bridge.js"], "run_at": "document_start"}
+  ]
+}

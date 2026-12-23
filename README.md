@@ -1,0 +1,84 @@
+# UBA Validator
+
+A Chrome extension that docks a panel beside the app's **UBA inspector** and checks every UBA event,
+live, against a saved list of the events each screen must send. It needs no change to the inspector
+or the app, and it runs in the same tab.
+
+Full design, accuracy notes and rationale: the "UBA Validator Chrome extension: implementation guide" doc.
+
+## Install (once per tester)
+
+1. `git clone` this repo.
+2. Chrome → `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick the `extension/` folder.
+3. If your inspector is not on `localhost`, `127.0.0.1` or `10.111.0.64`, add its host to the three
+   host lists in `extension/manifest.json` (any port matches), then press **Reload** on the extension.
+
+To update: `git pull`, then **Reload** on `chrome://extensions`, then reload the inspector tab.
+
+## Use
+
+1. Open the UBA inspector, **reload it** (the extension starts watching at page load), connect the phone.
+2. Click the extension icon: the panel opens on the right.
+3. Use the app. The panel follows the screen the app reports (`*PageView` events) and marks each
+   expected event:
+
+| Status | Meaning |
+|---|---|
+| Pending | screen visited, event not seen yet |
+| Passed | seen with every param rule passing, at least Min times |
+| Wrong params | seen, but a rule failed; the row shows expected vs actual |
+| Duplicate | seen more than Max times |
+| Missing | you left the screen, or pressed **Finish**, while it was still pending |
+
+Events no one listed show under **Unexpected on this screen** (one click: **Add to spec**).
+Events whose `pageName` no screen lists go to **Unknown** (one click: **Add screen**).
+
+- **Lock** pins the shown screen: views stop moving the panel, and events with no `pageName` count there.
+- **Reset** clears one screen; **Reset all** starts a fresh session.
+- The header turns amber after a minute with no events: check the IP and port in the app (Test mode → UBA Tester).
+- Only UBA events are checked; Firebase and AppsFlyer events are ignored.
+- **One phone per inspector.** Messages carry no device id, so two phones' events would mix.
+
+## Screen memory (the spec)
+
+Kept in the browser (`chrome.storage.local`). Share it through git: **Export JSON** →
+commit `uba-specs.json` → teammates **Import JSON**. See `examples/` for both formats.
+
+Each expected event has params, written as rules:
+
+| Rule | Passes when the param is |
+|---|---|
+| `Submit` | exactly this text (`5` and `"5"` both match `5`) |
+| `*` | present and not empty |
+| *(empty)* | present and empty |
+| `re:^\d+$` | matching the regular expression |
+| `!absent` | missing from the event |
+| key `data.jobId` | a nested value, by dotted path |
+
+Params the spec does not name are ignored. Leave **Max** empty for view events: the app re-sends
+some views when it returns to the foreground.
+
+**From Excel:** File → Save as → *CSV UTF-8*, then **Import CSV**. Columns, any order:
+`Screen` (required), `PageNames` (`;`-separated, defaults to Screen), `Event` (required),
+`Params` (`actionType=click; actionSrc=Submit`), `Min` (default 1), `Max`, `Note`.
+Importing the same sheet again replaces rows instead of duplicating them.
+
+## Develop
+
+```bash
+npm test                                            # unit tests (Node 22+, no packages)
+node replay.mjs ws://<inspector host>:4040 file.jsonl   # replay an "Export raw" file into the inspector, no phone needed
+```
+
+| File | Job |
+|---|---|
+| `extension/hook.js` | runs inside the inspector page, copies every WebSocket message |
+| `extension/bridge.js` | buffers the last 5000 messages, passes them to the panel |
+| `extension/matcher.js` | parsing, matching, statuses: pure functions, unit-tested |
+| `extension/csv.js` | CSV import |
+| `extension/panel.*` | the side panel |
+
+The inspector wraps the app's message in an envelope; `parseFrame` finds every
+`{eventName, …}` object inside any envelope, so a change to the wrapper does not break it.
+
+Raw exports (`uba-raw-*.jsonl`) hold real user data and are git-ignored. Keep them inside the team.

@@ -1,0 +1,4 @@
+node_modules/
+# raw exports hold real user data (ids, emails, search text): keep them out of git
+uba-raw-*.jsonl
+*.zip

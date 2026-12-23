@@ -1,0 +1,4 @@
+Screen,PageNames,Event,Params,Min,Max,Note
+Login,Login,loginPageView,pageName=Login,1,,
+Login,Login,loginPageClick,actionType=click; actionSrc=Submit,1,1,Submit with valid credentials
+Login,Login,loginPageClick,actionType=click; actionSrc=Forgot password,1,,
