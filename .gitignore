@@ -1,6 +1,7 @@
 node_modules/
 # raw exports hold real user data (ids, emails, search text): keep them out of git
 uba-raw-*.jsonl
+*-results-*.csv
 *.zip
 dev/e2e/out/
 # the inspector source, a separate git repo of its own; never commit it here

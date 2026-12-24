@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, importRows } from '../extension/csv.js';
+import { parseCsv, importRows, specRows, markSheet, toCsv } from '../extension/csv.js';
+import { parseFrame, run } from '../extension/matcher.js';
 
 const sheet = '\uFEFFScreen,PageNames,Event,Params,Min,Max,Note\r\n'
   + 'Login,Login; LoginOtp,loginPageClick,actionType=click; actionSrc=Submit,1,1,"Submit, valid ""creds"""\r\n'
@@ -29,4 +30,45 @@ test('importRows builds screens and events, and a second import adds nothing', (
 
 test('importRows refuses a sheet without Screen and Event columns', () => {
   assert.throws(() => importRows({ screens: [] }, parseCsv('Name,Value\nx,y')), /Screen and an Event/);
+});
+
+test('markSheet returns the uploaded sheet as it was, with each event row marked', () => {
+  const sheet = parseCsv('Owner,Screen,Event,Params,Max\r\n'
+    + 'BI,Login Flow,,,\r\n'                                                            // a section title row
+    + 'Asha,Login,loginPageView,pageName=Login,\r\n'
+    + 'Asha,Login,loginPageClick,actionSrc=re:^(Submit|Google)$; jobName=*; sessionUsername=!absent,1\r\n'
+    + 'Ravi,Login,loginHelpView,,\r\n'
+    + 'Ravi,Home,homePageView,,\r\n');
+  const spec = { screens: [] };
+  importRows(spec, sheet);
+  for (const s of spec.screens) s.pageNames = [s.name];
+  const click = spec.screens[0].events[1];                          // as if made in the panel and stored:
+  click.id = 'e7'; click.params = Object.fromEntries(Object.entries(click.params).reverse()); // own id, keys reordered
+  const ev = (eventName, params) => ({ event: parseFrame(JSON.stringify({ type: 'analytics', eventName, params: { ...params, analyticsSource: 'UBA' } }))[0] });
+  const { state } = run(spec, [ev('loginPageView', { pageName: 'Login' }),
+    ev('loginPageClick', { pageName: 'Login', actionSrc: 'ModeToggle', sessionUsername: '42' }),
+    ev('loginSkipClick', { pageName: 'Login' }), ev('=1+1', { pageName: 'Nowhere' })]);
+  const out = markSheet(sheet, spec, state, { passed: 'Passed', wrong: 'Wrong params', pending: 'Pending', missing: 'Missing', duplicate: 'Duplicate' });
+  assert.deepEqual(out[0], ['Owner', 'Screen', 'Event', 'Params', 'Max', 'Status', 'Fired', 'Times fired', 'Missing params', 'Wrong values']);
+  assert.deepEqual(out[1], ['BI', 'Login Flow', '', '', '']);                                  // untouched
+  assert.deepEqual(out[2].slice(0, 1).concat(out[2].slice(5)), ['Asha', 'Passed', 'Yes', '1', 'none', 'none']);
+  assert.deepEqual(out[3].slice(5), ['Wrong params', 'Yes', '1', 'jobName',
+    'actionSrc: expected re:^(Submit|Google)$, got ModeToggle; sessionUsername: expected !absent, got 42']);
+  assert.deepEqual(out[4].slice(5), ['Pending', 'No', '0', '', '']);                            // not fired yet
+  assert.deepEqual(out[5].slice(5), ['Not visited', '', '', '', '']);
+  assert.deepEqual(out[6], ['', 'Login', 'loginSkipClick', '', '', 'Unexpected (not in the spec for this screen)', 'Yes', '1', '', '']);
+  assert.deepEqual(out[7].slice(1, 3).concat(out[7][5]), ['Unknown', '=1+1', 'Unknown (pageName Nowhere is on no screen)']);
+  assert.match(toCsv(out), /,'=1\+1,/);                                                         // Excel shows it as text
+  assert.ok(toCsv(out).startsWith('\uFEFF'));
+});
+
+test('specRows writes the spec in the import format, so a spec built in the panel can be marked too', () => {
+  const spec = { screens: [{ name: 'Login', pageNames: ['Login', 'LoginOtp'], events: [
+    { id: 'x', event: 'loginPageClick', params: { actionSrc: 'Submit' }, count: { min: 1, max: 1 }, note: 'n' }] }] };
+  const rows = specRows(spec);
+  assert.deepEqual(rows, [['Screen', 'PageNames', 'Event', 'Params', 'Min', 'Max', 'Note'],
+    ['Login', 'Login; LoginOtp', 'loginPageClick', 'actionSrc=Submit', '1', '1', 'n']]);
+  const again = { screens: [] };
+  importRows(again, rows);
+  assert.deepEqual(again.screens[0].events[0].params, { actionSrc: 'Submit' });
 });

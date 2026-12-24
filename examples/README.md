@@ -4,8 +4,9 @@ The UBA Validator checks every UBA event the app sends during a test against a s
 events each screen must send, and what their params must contain. You write the spec in Excel and
 save it as CSV. Testers import the file into the validator's side panel.
 
-[`uba-spec-reference.csv`](uba-spec-reference.csv) is a worked example with real iimjobs screens.
-Each row's **Note** says which rule it demonstrates. Copy it as a starting point.
+[`uba-spec-sample.csv`](../extension/uba-spec-sample.csv) is a worked example with real iimjobs screens;
+testers can also download it from the panel's **Sample CSV** button. Each row's **Note** says which
+rule it demonstrates. Copy it as a starting point.
 The full iimjobs spec built from the analytics sheet is [`../specs/iimjobs-uba.csv`](../specs/iimjobs-uba.csv).
 
 ## Columns
@@ -63,3 +64,22 @@ The full iimjobs spec built from the analytics sheet is [`../specs/iimjobs-uba.c
 | Wrong params | seen at least once with a failing rule; the row shows expected vs actual |
 | Duplicate | seen more than Max times |
 | Missing | the tester left the screen, or pressed **Finish**, while it was still pending |
+
+## Getting your sheet back, marked
+
+After a test run, the tester clicks **Export results** in the panel. It returns **the CSV that was
+imported**, with all your own columns and rows unchanged, and five columns added to every event row:
+
+| Column | Shows |
+|---|---|
+| **Status** | Passed, Wrong params, Duplicate, Missing, Pending, or **Not visited** if the test never reached the screen |
+| **Fired** | Yes if the event arrived at least once, No if not |
+| **Times fired** | how many times it arrived |
+| **Missing params** | params the rules ask for that the event didn't send (`none` if all were there) |
+| **Wrong values** | params sent with a value the rule doesn't allow, as expected vs actual |
+
+An automation run produces the same file without anyone clicking: see the main README, "Automation runs".
+
+Events nobody listed are added at the end: *Unexpected* (on a known screen) and *Unknown* (a
+`pageName` no screen lists). Each screen shows its latest visit. The file can hold real values from
+failing params, so keep it inside the team.

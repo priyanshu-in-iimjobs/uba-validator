@@ -1,4 +1,4 @@
-// examples/uba-spec-reference.csv is the BI team's reference: each row's Note says what its rule
+// extension/uba-spec-sample.csv (the panel's Sample CSV button) is the BI team's reference: each row's Note says what its rule
 // does. These checks keep the file importable and the Notes true.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { parseCsv, importRows } from '../extension/csv.js';
 import { parseFrame, run, status } from '../extension/matcher.js';
 
 const spec = { screens: [] };
-const used = importRows(spec, parseCsv(readFileSync(new URL('../examples/uba-spec-reference.csv', import.meta.url), 'utf8')));
+const used = importRows(spec, parseCsv(readFileSync(new URL('../extension/uba-spec-sample.csv', import.meta.url), 'utf8')));
 const ev = (eventName, params) => parseFrame(JSON.stringify({ type: 'analytics', eventName, params: { ...params, analyticsSource: 'UBA' } }))[0];
 const judge = (...events) => {
   const { state } = run(spec, events.map(event => ({ event })));

@@ -45,7 +45,7 @@ reference. It is git-ignored here. Read it, but don't commit it or edit it witho
 | `extension/hook.js` | MAIN world, `document_start`: subclasses `window.WebSocket` and `postMessage`s every incoming frame |
 | `extension/bridge.js` | isolated world: buffers the last 5000 frames (`page` id + `seq`), forwards them to the panel, answers `history` |
 | `extension/matcher.js` | pure functions, unit-tested: `parseFrame`, `checkRule`, `screenFor`, `apply`, `run`, `status` |
-| `extension/csv.js` | CSV import (Excel "CSV UTF-8"), `parseRules` / `ruleText` |
+| `extension/csv.js` | CSV import (Excel "CSV UTF-8"), `parseRules` / `ruleText`, `markSheet` / `specRows` / `toCsv` (Export results: the last imported CSV, kept in `chrome.storage.local` `sheet`, comes back with Status / Fired / Times fired / Missing params / Wrong values per row; rows match spec events by event + rules in any order, not by id; cells starting `= + - @` get a `'` so Excel can't run them) |
 | `extension/panel.*` | side panel UI, spec stored in `chrome.storage.local` under `spec` |
 
 Design points that are easy to break:
@@ -72,6 +72,7 @@ npm test                      # node --test "tests/*.test.js" (Node 22+; no pack
 bash dev/e2e/run.sh           # headless end-to-end check, see below
 REAL=1 bash dev/e2e/run.sh    # same, against a real relay you started on :4040
 node replay.mjs ws://localhost:4040/ws file.jsonl   # replay an "Export raw" file into a real inspector
+node mark.mjs sheet.csv events.jsonl [out.csv] [--ignore k]   # mark a sheet with a finished run (automation)
 ```
 
 `specs/iimjobs-uba.csv` is the iimjobs spec, built from the analytics sheet by `dev/spec-from-sheet/`
@@ -79,7 +80,10 @@ node replay.mjs ws://localhost:4040/ws file.jsonl   # replay an "Export raw" fil
 **one row per event** (an `actionSrc` list is one regex rule, not a row per button). Screens are groups
 of the app's `pageName`s; `convert.mjs` `EXTRA` holds page names the static read can't see.
 Never commit the sheet itself: its examples hold real user ids.
-`examples/uba-spec-reference.csv` + `examples/README.md` are the BI team's guide to writing a spec;
+Automation: `../IimjobsFlutterAndroidAutomation` `com.utils.UbaRun` (opt-in, `-Duba.sheet=`) saves each session's
+logcat UBA events (its `UbaEvents`) to `test-output/uba/events.jsonl` in `BaseTest.tearDown`, and `BaseTest.stopSuite`
+runs `mark.mjs ... --ignore sessionUsername` (logcat's params line comes before the SDK adds sessionUsername).
+`extension/uba-spec-sample.csv` (the panel's Sample CSV button) + `examples/README.md` are the BI team's guide to writing a spec;
 `tests/reference.test.js` keeps each row doing what its Note says.
 
 `dev/e2e/`: `fake-inspector.mjs` mimics the real relay on :4040 (`ENVELOPE=1` wraps messages).

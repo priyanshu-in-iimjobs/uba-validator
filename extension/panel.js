@@ -1,7 +1,7 @@
 // The side panel: receives frames from bridge.js, keeps the session log, draws the results and
 // edits the screen memory (spec) in chrome.storage.local.
 import { parseFrame, run, status } from './matcher.js';
-import { parseCsv, importRows, parseRules, ruleText } from './csv.js';
+import { parseCsv, importRows, parseRules, ruleText, specRows, markSheet, toCsv } from './csv.js';
 
 const UNKNOWN = '\u0000unknown';               // select value for the "Unknown screens" view
 const DEFAULT_PICK = ['actionType', 'actionSrc']; // params ticked by default in "Add to spec"
@@ -275,8 +275,10 @@ $('#file').addEventListener('change', async e => {
   const text = await file.text();
   try {
     if (fileKind === 'csv') {
-      const used = importRows(spec, parseCsv(text));
+      const rows = parseCsv(text);
+      const used = importRows(spec, rows);
       await save();
+      await chrome.storage.local.set({ sheet: { name: file.name, rows } });   // Export results marks this file
       notice(`Imported ${used} row${used === 1 ? '' : 's'} from ${esc(file.name)}.`);
     } else {
       const next = JSON.parse(text.replace(/^\uFEFF/, ''));
@@ -332,10 +334,24 @@ document.addEventListener('click', async e => {
     }
     case 'close-form': closeForm(); return;
     case 'dismiss': notice(''); pendingImport = null; return;
-    case 'confirm-import': spec = pendingImport; pendingImport = null; notice(''); await save(); break;
+    case 'confirm-import': spec = pendingImport; pendingImport = null; notice(''); await save();
+      await chrome.storage.local.remove('sheet'); break;               // the old sheet no longer describes the spec
     case 'import-csv': fileKind = 'csv'; $('#file').accept = '.csv,text/csv'; $('#file').click(); return;
     case 'import-json': fileKind = 'json'; $('#file').accept = '.json,application/json'; $('#file').click(); return;
     case 'export-json': download('uba-specs.json', JSON.stringify(spec, null, 2) + '\n', 'application/json'); return;
+    case 'export-results': {
+      const { sheet } = await chrome.storage.local.get('sheet');
+      const base = sheet ? sheet.name.replace(/\.csv$/i, '') : 'uba-spec';
+      download(`${base}-results-${stamp()}.csv`, toCsv(markSheet(sheet?.rows ?? specRows(spec), spec, run(spec, log).state, LABEL)), 'text/csv');
+      return;
+    }
+    case 'sample-csv': {
+      const a = document.createElement('a');
+      a.href = chrome.runtime.getURL('uba-spec-sample.csv');
+      a.download = 'uba-spec-sample.csv';
+      a.click();
+      return;
+    }
     case 'export-raw':
       download(`uba-raw-${stamp()}.jsonl`, log.filter(i => i.event).map(i => JSON.stringify(i.event.raw)).join('\n') + '\n', 'application/x-ndjson');
       return;

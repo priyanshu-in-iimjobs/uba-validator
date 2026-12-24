@@ -33,6 +33,28 @@ To update: `git pull`, then **Reload** on `chrome://extensions`, then reload the
 Events no one listed show under **Unexpected on this screen** (one click: **Add to spec**).
 Events whose `pageName` no screen lists go to **Unknown** (one click: **Add screen**).
 
+- **Export results** gives back the CSV you imported, every column and row as it was, with five columns
+  added to each event row: **Status**, **Fired** (Yes / No / Not visited), **Times fired**, **Missing
+  params** and **Wrong values** (expected vs actual). Unexpected and unknown events are added at the end.
+  With no imported CSV (a spec built in the panel or loaded from JSON) it marks the spec in CSV form.
+  Each screen reports its latest visit. Like raw exports, it can hold real values from failing params
+  (ids, search text): keep it inside the team.
+- **Sample CSV** downloads a worked example of the spec format; each row's Note explains its rule.
+
+**Automation runs** need no browser. The Appium suite (IimjobsFlutterAndroidAutomation) reads each
+session's UBA events from logcat and marks the sheet at suite end when run with `-Duba.sheet`:
+
+```bash
+mvn test -P revamp-regression,local -Duba.sheet=path/to/sheet.csv     # result: test-output/uba/<sheet>-results.csv
+```
+
+It needs a debug build (only debug builds log UBA events) and this repo checked out next to it
+(`-Duba.validator=<path>` otherwise). `sessionUsername` is not checked there: logcat never carries it.
+The same marking works on any saved run, e.g. a manual run's **Export raw** file:
+
+```bash
+node mark.mjs sheet.csv uba-raw-<time>.jsonl [out.csv] [--ignore sessionUsername]
+```
 - **Lock** pins the shown screen: views stop moving the panel, and events with no `pageName` count there.
 - **Reset** clears one screen; **Reset all** starts a fresh session.
 - The header turns amber after a minute with no events: check the IP and port in the app (Test mode → UBA Tester).
@@ -55,7 +77,7 @@ event's real `pageName`s, which the sheet doesn't give. One row per event: `acti
 `re:^(A|B)$`, `$var` parts become `.+`, `[source]` (optional) is skipped.
 
 Kept in the browser (`chrome.storage.local`). Share it through git: **Export JSON** →
-commit `uba-specs.json` → teammates **Import JSON**. See `examples/` for both formats; [examples/README.md](examples/README.md) is the guide to writing a spec, with a worked reference file (`examples/uba-spec-reference.csv`).
+commit `uba-specs.json` → teammates **Import JSON**. See `examples/` for both formats; [examples/README.md](examples/README.md) is the guide to writing a spec, with a worked reference file (`extension/uba-spec-sample.csv`, also the panel's **Sample CSV** button).
 
 Each expected event has params, written as rules:
 

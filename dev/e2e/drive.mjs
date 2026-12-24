@@ -1,6 +1,6 @@
 // Drives Chromium over CDP: opens the fake inspector, opens the real panel bound to that tab,
 // plays app events, and prints what the panel shows. Screenshots go next to this file.
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readdirSync, readFileSync } from 'node:fs';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ver = await (await fetch('http://127.0.0.1:9333/json/version')).json();
 const cdp = new WebSocket(ver.webSocketDebuggerUrl);
@@ -82,6 +82,27 @@ await evalIn(panel, `(() => { const s = document.querySelector('#screen'); s.val
 await sleep(300);
 console.log('AFTER LEAVING LOGIN', JSON.stringify(await read(), null, 1));
 await shot('panel-left.png');
+
+// Import a CSV through the real file chooser, so Export results marks that file (with its own extra column).
+writeFileSync('team-sheet.csv', 'Owner,Screen,Event,Params\r\nAsha,Home,homePageView,\r\nRavi,Home,homeBannerClick,actionSrc=Banner\r\n');
+await send('Page.setInterceptFileChooserDialog', { enabled: true }, panel);
+const chooser = new Promise(r => cdp.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.method === 'Page.fileChooserOpened') r(m.params); }));
+await send('Runtime.evaluate', { expression: `document.querySelector('[data-action=import-csv]').click()`, userGesture: true }, panel); // a file chooser needs a gesture
+const { backendNodeId } = await chooser;
+await send('DOM.setFileInputFiles', { files: [`${process.cwd()}\\team-sheet.csv`], backendNodeId }, panel);
+await sleep(600);
+console.log('IMPORTED', await evalIn(panel, `document.querySelector('#notice').textContent`));
+
+// Export results: the real button, its download caught in this folder.
+await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: process.cwd() });
+await evalIn(panel, `document.querySelector('[data-action=export-results]').click()`);
+let results;
+for (let i = 0; i < 20 && !results; i++) { await sleep(250); results = readdirSync('.').find(f => /-results-.*\.csv$/.test(f)); }
+console.log('EXPORT RESULTS', results, '\n' + (results ? readFileSync(results, 'utf8').trim().split('\r\n').slice(0, 9).join('\n') : 'no file'));
+await evalIn(panel, `document.querySelector('[data-action=sample-csv]').click()`);
+let sample;
+for (let i = 0; i < 20 && !sample; i++) { await sleep(250); sample = readdirSync('.').find(f => f === 'uba-spec-sample.csv'); }
+console.log('SAMPLE CSV', sample ? readFileSync(sample, 'utf8').trim().split('\r\n').length - 1 + ' rows' : 'no file');
 
 // Reopen the panel mid-session: it must rebuild from the bridge buffer.
 await send('Runtime.enable', {}, panel);
