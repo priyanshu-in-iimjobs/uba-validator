@@ -66,7 +66,8 @@ export const fresh = () => ({ screens: {}, unknown: [], closed: new Set() });
 export function apply(spec, state, event, current, locked = false) {
   const screen = screenFor(spec, event, current);
   if (!screen) { state.unknown.push(event); return current; }
-  const isView = /PageView$/.test(event.name);
+  // newer app views are named *View (onBoardingView, twoFactorView) and all send actionType 'view'
+  const isView = /PageView$/.test(event.name) || event.params.actionType === 'view';
   if (isView && !locked && current && current.name !== screen.name) {
     state.closed.add(current.name);                                 // pending there becomes missing
     state.screens[screen.name] = { results: {}, unexpected: [] };  // a new visit
@@ -107,7 +108,7 @@ export function run(spec, log) {
 export function status(expected, result, closed) {
   const hits = result?.hits ?? 0, min = Number(expected.count?.min ?? 1), max = expected.count?.max;
   if (max != null && hits > max) return 'duplicate';
+  if (result?.wrong.length) return 'wrong';   // a later correct copy must not hide a bad one
   if (hits >= min) return 'passed';
-  if (result?.wrong.length) return 'wrong';
   return closed ? 'missing' : 'pending';
 }

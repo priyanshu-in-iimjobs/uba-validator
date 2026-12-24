@@ -53,8 +53,11 @@ Design points that are easy to break:
   `{event} | {reset} | {finish} | {lock}` and calls `run(spec, log)` on every draw. Editing the spec
   therefore re-judges the whole session (that is how "Add to spec" turns an event Passed at once).
 - An event's screen comes from **its own `pageName`**; with no pageName it goes to the current
-  screen. A `*PageView` from a *different* screen closes the current one (pending becomes missing)
+  screen. A view (`*PageView`, or any event with `actionType: 'view'`, since the app's newer views are
+  named `*View`) from a *different* screen closes the current one (pending becomes missing)
   and starts a new visit. A repeat view of the same screen doesn't reset it (the app re-sends views on resume).
+- A row with **any** wrong-param copy stays Wrong params, even after a correct copy (user decision
+  2026-12-24: with one row per event, a later correct click must not hide a bad one). Duplicate still wins.
 - **Forms live in `#form`, outside `#main`**, because `#main` is redrawn on every event and would wipe typing.
 - In panel.js, everything `render()` touches must be declared **before** the history replay
   (top-level `await`). A `let` after it caused a TDZ crash when the panel reopened mid-session.
@@ -71,13 +74,19 @@ REAL=1 bash dev/e2e/run.sh    # same, against a real relay you started on :4040
 node replay.mjs ws://localhost:4040/ws file.jsonl   # replay an "Export raw" file into a real inspector
 ```
 
+`specs/iimjobs-uba.csv` is the iimjobs spec, built from the analytics sheet by `dev/spec-from-sheet/`
+(README, "Screen memory"). The user decided (2026-12-24): the **sheet is the source of truth**, and
+**one row per event** (an `actionSrc` list is one regex rule, not a row per button). Screens are groups
+of the app's `pageName`s; `convert.mjs` `EXTRA` holds page names the static read can't see.
+Never commit the sheet itself: its examples hold real user ids.
+
 `dev/e2e/`: `fake-inspector.mjs` mimics the real relay on :4040 (`ENVELOPE=1` wraps messages).
 `drive.mjs` drives Chromium over CDP (port 9333): it opens the inspector page, opens `panel.html`
 as a tab (with `chrome.tabs.query` patched to return the inspector tab, since a side panel can't be
 opened over CDP), seeds a spec, sends app events and prints what the panel shows. Screenshots go to
 `dev/e2e/out/`. It needs **unbranded Chromium**, because Chrome 137+ ignores `--load-extension`. Use
 Playwright's `%LOCALAPPDATA%/ms-playwright/chromium-1091`. Ports 4040 and 9333 must be free, so stop
-a real relay first (or keep it and use `REAL=1`). `drive.mjs` waits for Flutter's view before sending,
+a real relay first (or keep it and use `REAL=1`, or run the fake elsewhere with `PORT=4041`). `drive.mjs` waits for Flutter's view before sending,
 because the relay keeps nothing for late joiners. Last full pass, 2026-12-24, against both the fake and
 the **real** inspector: live statuses, wrong-param diff, duplicate, missing on leave, Unknown,
 Add to spec, and the panel rebuilding on reopen.

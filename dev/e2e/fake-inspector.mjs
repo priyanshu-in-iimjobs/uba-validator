@@ -37,4 +37,5 @@ server.on('upgrade', (req, sock) => {
     }
   });
 });
-server.listen(4040, () => console.log('fake inspector on http://localhost:4040'));
+const port = Number(process.env.PORT ?? 4040);
+server.listen(port, () => console.log(`fake inspector on http://localhost:${port}`));

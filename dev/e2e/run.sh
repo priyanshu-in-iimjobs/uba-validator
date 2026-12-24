@@ -8,7 +8,8 @@ here="$(cd "$(dirname "$0")" && pwd)"; ext="$(cd "$here/../../extension" && pwd)
 chrome="${CHROME:-$(ls -d "$LOCALAPPDATA"/ms-playwright/chromium-*/chrome-win/chrome.exe 2>/dev/null | tail -1)}"
 [ -x "$chrome" ] || { echo "No Chromium found; set CHROME=path/to/chrome.exe (unbranded Chromium)"; exit 1; }
 rm -rf "$here/out"; mkdir -p "$here/out"; cd "$here/out"
-# REAL=1: a real relay already runs on :4040 (dart run bin/relay_server.dart), so skip the fake one
+# REAL=1: a real relay already runs on :4040 (dart run bin/relay_server.dart), so skip the fake one.
+# PORT=4041: run the fake on another port, e.g. while a real relay holds 4040.
 [ -n "${REAL:-}" ] || { node "$here/fake-inspector.mjs" > inspector.log 2>&1 & ins=$!; }
 "$chrome" --headless=new --remote-debugging-port=9333 --user-data-dir="$(cygpath -w "$here/out/profile")" \
   --no-first-run --disable-gpu --load-extension="$(cygpath -w "$ext")" about:blank > chrome.log 2>&1 & ch=$!

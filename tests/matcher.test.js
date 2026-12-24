@@ -58,14 +58,15 @@ test('a matching click passes, a second one is a duplicate', () => {
   assert.equal(status(submit, state.screens.Login.results.submit, false), 'duplicate');
 });
 
-test('a wrong param is recorded with its diff, and a correct copy later passes', () => {
+test('a wrong param is recorded with its diff, and a correct copy later does not hide it', () => {
   const state = fresh();
   apply(spec, state, ev('loginPageClick', { actionType: 'tap', actionSrc: 'Submit', pageName: 'Login' }), null);
   const result = state.screens.Login.results.submit;
   assert.equal(status(submit, result, false), 'wrong');
   assert.deepEqual(result.wrong[0].diff.find(d => !d.ok), { key: 'actionType', rule: 'click', actual: 'tap', ok: false });
   apply(spec, state, ev('loginPageClick', { actionType: 'click', actionSrc: 'Submit', pageName: 'Login' }), null);
-  assert.equal(status(submit, result, false), 'passed');
+  assert.equal(result.hits, 1);
+  assert.equal(status(submit, result, false), 'wrong');
 });
 
 test('no pageName goes to the current screen; an unknown pageName goes to unknown', () => {
@@ -84,6 +85,15 @@ test('leaving a screen turns its pending events missing; a repeat view of the sa
   ({ state, current } = run(spec, events(loginView, ev('homePageView', { pageName: 'Home' }))));
   assert.equal(current.name, 'Home');
   assert.equal(status(submit, state.screens.Login.results.submit, state.closed.has('Login')), 'missing');
+});
+
+test('a view not named *PageView still moves the screen when its actionType is view', () => {
+  const { state, current } = run(spec, events(ev('loginPageView', { pageName: 'Login' }),
+    ev('homeView', { pageName: 'Home', actionType: 'view' })));
+  assert.equal(current.name, 'Home');
+  assert.ok(state.closed.has('Login'));
+  assert.equal(run(spec, events(ev('loginPageView', { pageName: 'Login' }),
+    ev('homeBannerClick', { pageName: 'Home', actionType: 'click' }))).current.name, 'Login');
 });
 
 test('coming back to a screen starts a new visit', () => {

@@ -25,8 +25,8 @@ To update: `git pull`, then **Reload** on `chrome://extensions`, then reload the
 | Status | Meaning |
 |---|---|
 | Pending | screen visited, event not seen yet |
-| Passed | seen with every param rule passing, at least Min times |
-| Wrong params | seen, but a rule failed; the row shows expected vs actual |
+| Passed | seen with every param rule passing, at least Min times, and never with a failed rule |
+| Wrong params | seen at least once with a failed rule, even if a correct copy came later; the row shows expected vs actual |
 | Duplicate | seen more than Max times |
 | Missing | you left the screen, or pressed **Finish**, while it was still pending |
 
@@ -40,6 +40,19 @@ Events whose `pageName` no screen lists go to **Unknown** (one click: **Add scre
 - **One phone per inspector.** Messages carry no device id, so two phones' events would mix.
 
 ## Screen memory (the spec)
+
+**iimjobs:** `specs/iimjobs-uba.csv` is built from the analytics sheet ("UBA Events - iimjobs revamp"):
+**Import CSV** it once. `specs/sheet-vs-code.md` lists where the sheet and the app disagree; those
+show as Wrong params or Unexpected in the panel. After the sheet changes, save it as CSV and run:
+
+```bash
+node dev/spec-from-sheet/extract.mjs ../iimjobs-flutter/lib > code-events.json
+node dev/spec-from-sheet/convert.mjs "<sheet>.csv" code-events.json specs/iimjobs-uba.csv specs/sheet-vs-code.md
+```
+
+The sheet is the source of truth for params and allowed values; the app code only supplies each
+event's real `pageName`s, which the sheet doesn't give. One row per event: `actionSrc` lists become
+`re:^(A|B)$`, `$var` parts become `.+`, `[source]` (optional) is skipped.
 
 Kept in the browser (`chrome.storage.local`). Share it through git: **Export JSON** →
 commit `uba-specs.json` → teammates **Import JSON**. See `examples/` for both formats.

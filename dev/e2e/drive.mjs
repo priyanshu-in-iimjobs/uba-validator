@@ -21,7 +21,7 @@ for (let i = 0; i < 20 && !ext; i++) {
 }
 console.log('extension id', ext);
 
-const inspector = await attach((await send('Target.createTarget', { url: 'http://localhost:4040/' })).targetId);
+const inspector = await attach((await send('Target.createTarget', { url: `http://localhost:${process.env.PORT ?? 4040}/` })).targetId);
 // The real inspector is Flutter: it opens its WebSocket only after the app has booted, and the
 // relay keeps nothing for late joiners, so wait for Flutter's view before sending anything.
 for (let i = 0; i < 60 && !(await evalIn(inspector, `!!document.querySelector('flutter-view, flt-glass-pane') || document.title === 'Fake inspector'`)); i++) await sleep(250);
@@ -45,7 +45,7 @@ const spec = { version: 1, screens: [
   { name: 'Home', pageNames: ['Home'], events: [{ id: 'h', event: 'homePageView', params: {} }] } ] };
 await evalIn(panel, `chrome.storage.local.set({ spec: ${JSON.stringify(spec)} })`);
 
-const app = new WebSocket('ws://localhost:4040/ws');
+const app = new WebSocket(`ws://localhost:${process.env.PORT ?? 4040}/ws`);
 await new Promise(r => (app.onopen = r));
 const emit = async (eventName, params, source = 'UBA') => { app.send(JSON.stringify({ type: 'analytics', eventName,
   params: { ...params, analyticsSource: source }, timestamp: new Date().toISOString() })); await sleep(120); };
