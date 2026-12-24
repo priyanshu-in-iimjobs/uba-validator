@@ -54,8 +54,10 @@ const EXTRA = { categoryPageView: ['CategoryScreen', 'Category'], searchResultPa
     'tagselectionPageView', 'registrationTagsSelectionView'].map(e => [e, ['Personal Details']])),
   companyLogosView: ['Explore'], companyLogosClick: ['Explore'],
   companyBannerView: ['SimilarJobs', 'JobDetail'], companyBannerClick: ['SimilarJobs', 'JobDetail'],
-  jsGoogleLoginClick: ['Login', 'Signup'] }; // its pageName key is spelt PageName, so it counts on the current screen
-const NO_PAGE = Object.keys(EXTRA).slice(4);
+  jsGoogleLoginClick: ['Login', 'Signup'],
+  jdPageClick: ['JobDetail', 'JD'] }; // job detail views send pageName JD, its clicks JobDetail: one screen // its pageName key is spelt PageName, so it counts on the current screen
+// sent without a pageName: placed where they fire, but they must not join pages into screens
+const NO_PAGE = Object.keys(EXTRA).filter(e => !['categoryPageView', 'searchResultPageView', 'categoryPageClick', 'filterJobListingClick', 'jdPageClick'].includes(e));
 const CROSS = new Set(['jobClick', 'surveyClick', 'surveyView', 'liveEventStoryClick', 'liveEventBannerClick',
   'liveEventBannerView', 'swipe_hint_shown', 'hiristPromemberPageClick', 'categoryPageClick', 'filterJobListingClick', ...NO_PAGE]);
 const pagesOf = ev => [...(code[ev]?.pageName ?? []), ...(EXTRA[ev] ?? [])].filter(p => !p.startsWith('<'));

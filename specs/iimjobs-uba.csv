@@ -21,12 +21,12 @@ Insights,Insights,insightClick,actionType=*; actionSrc=*; pageName=*; sessionUse
 Insights,Insights,insightView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Interviews,My Interviews; Interview Detail; Interview Booking,interviewPageClick,actionSrc=re:^(Filter|FilterApply_.+|InterviewCard|BookSlot|JoinNow|CancelInterview|Reschedule|SelectDay|SelectSlot|ConfirmBooking|ConfirmReschedule)$; actionType=*; pageName=*; sessionUsername=*,1,,
 Interviews,My Interviews; Interview Detail; Interview Booking,interviewPageView,pageName=*; actionType=*; sessionUsername=*; actionSrc=*,1,,
-JD,JD,jd_page_view_v2,page=*; pageName=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; jobPos=*; jobpos=*; rating=*; review=*; categoryID=*,1,,old event name
-JD,JD,jobDescriptionPageView,page=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; jobPos=*; jobpos=*; rating=*; review=*; categoryID=*; ref=*; actionType=view; actionSrc=JDPage; screenName=re:^(Notification|Similar roles)$,1,,old event name
-Job Detail,JobDetail,companyBannerClick,page=*; companyName=*; jobId=*; jobID=*; companyID=*; sessionUsername=*,1,,old event name
-Job Detail,JobDetail,companyBannerView,companyID=*; companyId=*; companyName=*; page=*; jobId=*; jobID=*; sessionUsername=*,1,,old event name
-Job Detail,JobDetail,jdPageClick,page=*; pageName=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; section=*; screenName=*; sessionUsername=*; actionType=*; actionSrc=re:^(Apply|Save|SimilarRoles|Recruiter|Insights|CompleteProfileSheet|CompleteProfileSheet_Cancel|CompleteProfileSheet_Complete|RoundZeroSheet|RoundZeroSheet_RecordNow|RoundZeroSheet_ApplyWithout|RoundZeroSheet_Cancel)$; jobPos=*,1,,old event name
-Job Detail,JobDetail,jobClick,page=*; pageName=*; jobPos=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
+Job Detail,JobDetail; JD,companyBannerClick,page=*; companyName=*; jobId=*; jobID=*; companyID=*; sessionUsername=*,1,,old event name
+Job Detail,JobDetail; JD,companyBannerView,companyID=*; companyId=*; companyName=*; page=*; jobId=*; jobID=*; sessionUsername=*,1,,old event name
+Job Detail,JobDetail; JD,jd_page_view_v2,page=*; pageName=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; jobPos=*; jobpos=*; rating=*; review=*; categoryID=*,1,,old event name
+Job Detail,JobDetail; JD,jdPageClick,page=*; pageName=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; section=*; screenName=*; sessionUsername=*; actionType=*; actionSrc=re:^(Apply|Save|SimilarRoles|Recruiter|Insights|CompleteProfileSheet|CompleteProfileSheet_Cancel|CompleteProfileSheet_Complete|RoundZeroSheet|RoundZeroSheet_RecordNow|RoundZeroSheet_ApplyWithout|RoundZeroSheet_Cancel)$; jobPos=*,1,,old event name
+Job Detail,JobDetail; JD,jobClick,page=*; pageName=*; jobPos=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
+Job Detail,JobDetail; JD,jobDescriptionPageView,page=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; jobPos=*; jobpos=*; rating=*; review=*; categoryID=*; ref=*; actionType=view; actionSrc=JDPage; screenName=re:^(Notification|Similar roles)$,1,,old event name
 Jobfeed,Jobfeed,jobClick,page=*; pageName=*; jobPos=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
 Jobfeed,Jobfeed,jobfeedPageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,old event name
 Jobfeed,Jobfeed,surveyClick,actionSrc=*; pageName=*; surveyId=*; clickType=*,1,,old event name
