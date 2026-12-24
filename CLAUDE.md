@@ -68,7 +68,7 @@ Design points that are easy to break:
 ## Commands
 
 ```bash
-npm test                      # node --test tests/  (Node 26 here; no packages)
+npm test                      # node --test "tests/*.test.js" (Node 22+; no packages)
 bash dev/e2e/run.sh           # headless end-to-end check, see below
 REAL=1 bash dev/e2e/run.sh    # same, against a real relay you started on :4040
 node replay.mjs ws://localhost:4040/ws file.jsonl   # replay an "Export raw" file into a real inspector
