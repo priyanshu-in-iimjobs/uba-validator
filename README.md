@@ -78,7 +78,7 @@ node replay.mjs ws://<inspector host>:4040 file.jsonl   # replay an "Export raw"
 | `extension/csv.js` | CSV import |
 | `extension/panel.*` | the side panel |
 
-The inspector wraps the app's message in an envelope; `parseFrame` finds every
-`{eventName, …}` object inside any envelope, so a change to the wrapper does not break it.
+The inspector's relay passes the app's message to the page unchanged. `parseFrame` still finds
+every `{eventName, …}` object inside any wrapper, so a future envelope would not break it.
 
 Raw exports (`uba-raw-*.jsonl`) hold real user data and are git-ignored. Keep them inside the team.

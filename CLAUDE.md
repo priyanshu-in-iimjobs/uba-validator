@@ -1,0 +1,97 @@
+# CLAUDE.md
+
+Context for Claude Code sessions in this repo. It was built in a session started from the
+automation repo (`../IimjobsFlutterAndroidAutomation`), so this file carries what that session knew.
+
+## What this is
+
+A Chrome extension (MV3, plain JS, no build step, no dependencies) for IIM Jobs app testers. It docks
+a side panel beside the **UBA inspector** ("Analytics Tester", a Flutter web app) and checks each UBA
+event live against a saved list of the events each screen must send ("screen memory"). It runs in the
+inspector's own tab and changes neither the inspector nor the app. README.md has the user guide.
+The full design is in the Claude Doc "UBA Validator Chrome extension: implementation guide":
+https://claude.ai/artifact/VmSjAeUdeitfum4zijTsMM. Its "Open questions" section is answered below.
+
+## Decisions the user made (2026-12-23)
+
+- **Chrome extension in the inspector tab**, not a separate dashboard tab and not a change to the inspector.
+- **UBA only**: `parseFrame` drops events whose `params.analyticsSource` is Firebase or Appsflyer.
+- **One phone per inspector at a time**: messages carry no device id, so there is no device filter.
+- **Its own repo** (this one; local git only, no remote yet).
+
+## How events flow (verified from source)
+
+1. The app, in Test mode, sends each analytics event over a WebSocket (iimjobs-flutter
+   `lib/src/features/test_mode/testing_mode.dart`, called from `lib/src/uba/uba_sdk.dart`):
+   `{"type":"analytics","eventName":"loginPageClick","params":{...,"pageName":"Login","analyticsSource":"UBA"},"timestamp":"..."}`.
+   The IP and port are set in the app under Test mode > UBA Tester (default 10.111.0.64:4040, `/ws` when "web" is ticked).
+2. The inspector's relay (`uba_event_tester_zip/uba_event_tester/bin/relay_server.dart`, run with
+   `dart run bin/relay_server.dart` after `flutter build web`) listens on **0.0.0.0:4040**. It serves the
+   web build at `/` and relays WebSocket text on **`/ws`** to *every other client, unchanged*.
+   So the inspector page receives the app's message exactly as sent, with **no envelope**. That holds
+   on the checked-out branch and on `feature/web_app_v2`; the user had guessed there was an envelope.
+   `parseFrame` copes with either: it finds every `{eventName,...}` object at any depth.
+3. The page (`lib/server.dart`) connects to `ws://<page host>:4040/ws`, keeps `type == "analytics"`,
+   and has its own per-event check (`assets/events.json`: `requiredParams` per event name, and
+   company id/name `valueValidation`). It has no idea of screens; that is what this extension adds.
+
+`uba_event_tester_zip/` is the inspector's source, a separate git repo the user put here for
+reference. It is git-ignored here. Read it, but don't commit it or edit it without asking.
+
+## Architecture
+
+| File | Job |
+|---|---|
+| `extension/hook.js` | MAIN world, `document_start`: subclasses `window.WebSocket` and `postMessage`s every incoming frame |
+| `extension/bridge.js` | isolated world: buffers the last 5000 frames (`page` id + `seq`), forwards them to the panel, answers `history` |
+| `extension/matcher.js` | pure functions, unit-tested: `parseFrame`, `checkRule`, `screenFor`, `apply`, `run`, `status` |
+| `extension/csv.js` | CSV import (Excel "CSV UTF-8"), `parseRules` / `ruleText` |
+| `extension/panel.*` | side panel UI, spec stored in `chrome.storage.local` under `spec` |
+
+Design points that are easy to break:
+- **The state is recomputed, never mutated in place.** The panel keeps a `log` of
+  `{event} | {reset} | {finish} | {lock}` and calls `run(spec, log)` on every draw. Editing the spec
+  therefore re-judges the whole session (that is how "Add to spec" turns an event Passed at once).
+- An event's screen comes from **its own `pageName`**; with no pageName it goes to the current
+  screen. A `*PageView` from a *different* screen closes the current one (pending becomes missing)
+  and starts a new visit. A repeat view of the same screen doesn't reset it (the app re-sends views on resume).
+- **Forms live in `#form`, outside `#main`**, because `#main` is redrawn on every event and would wipe typing.
+- In panel.js, everything `render()` touches must be declared **before** the history replay
+  (top-level `await`). A `let` after it caused a TDZ crash when the panel reopened mid-session.
+- `[hidden] { display: none !important }` is needed because `#notice` / `#form` set `display`.
+- `chrome.storage` hands objects back with keys reordered, so don't rely on param order.
+- Manifest host patterns without a port match every port. Hosts: localhost, 127.0.0.1, 10.111.0.64.
+
+## Commands
+
+```bash
+npm test                      # node --test tests/  (Node 26 here; no packages)
+bash dev/e2e/run.sh           # headless end-to-end check, see below
+REAL=1 bash dev/e2e/run.sh    # same, against a real relay you started on :4040
+node replay.mjs ws://localhost:4040/ws file.jsonl   # replay an "Export raw" file into a real inspector
+```
+
+`dev/e2e/`: `fake-inspector.mjs` mimics the real relay on :4040 (`ENVELOPE=1` wraps messages).
+`drive.mjs` drives Chromium over CDP (port 9333): it opens the inspector page, opens `panel.html`
+as a tab (with `chrome.tabs.query` patched to return the inspector tab, since a side panel can't be
+opened over CDP), seeds a spec, sends app events and prints what the panel shows. Screenshots go to
+`dev/e2e/out/`. It needs **unbranded Chromium**, because Chrome 137+ ignores `--load-extension`. Use
+Playwright's `%LOCALAPPDATA%/ms-playwright/chromium-1091`. Ports 4040 and 9333 must be free, so stop
+a real relay first (or keep it and use `REAL=1`). `drive.mjs` waits for Flutter's view before sending,
+because the relay keeps nothing for late joiners. Last full pass, 2026-12-24, against both the fake and
+the **real** inspector: live statuses, wrong-param diff, duplicate, missing on leave, Unknown,
+Add to spec, and the panel rebuilding on reopen.
+
+## Not done yet
+
+1. ~~Run against the real inspector~~: done 2026-12-24 (`flutter build web`, `dart run bin/relay_server.dart`,
+   `REAL=1 bash dev/e2e/run.sh`). The hook catches Flutter's `web_socket_channel` socket. Not yet done:
+   a real phone in Test mode (only `drive.mjs`'s synthetic events so far).
+2. `events.json` from the inspector could be imported as rules (`requiredParams` would become `"*"` rules). Not asked for yet.
+3. Reset/Finish/Lock markers are lost when the panel closes (events come back from the bridge buffer).
+
+## Rules
+
+- Raw exports (`uba-raw-*.jsonl`) and UBA params hold real user data (ids, emails, searches). Never commit them or send them anywhere.
+- The extension makes no network calls. Keep it that way, and load no remote code (MV3 forbids it).
+- Keep it dependency-free with no build step. New logic goes in `matcher.js` or `csv.js` with a test.
