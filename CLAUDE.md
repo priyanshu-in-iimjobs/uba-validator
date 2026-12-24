@@ -17,7 +17,7 @@ https://claude.ai/artifact/VmSjAeUdeitfum4zijTsMM. Its "Open questions" section 
 - **Chrome extension in the inspector tab**, not a separate dashboard tab and not a change to the inspector.
 - **UBA only**: `parseFrame` drops events whose `params.analyticsSource` is Firebase or Appsflyer.
 - **One phone per inspector at a time**: messages carry no device id, so there is no device filter.
-- **Its own repo** (this one; local git only, no remote yet).
+- **Its own repo** (this one; remote: github.com/priyanshu-in-iimjobs/uba-validator, branch main).
 
 ## How events flow (verified from source)
 
