@@ -79,6 +79,8 @@ node replay.mjs ws://localhost:4040/ws file.jsonl   # replay an "Export raw" fil
 **one row per event** (an `actionSrc` list is one regex rule, not a row per button). Screens are groups
 of the app's `pageName`s; `convert.mjs` `EXTRA` holds page names the static read can't see.
 Never commit the sheet itself: its examples hold real user ids.
+`examples/uba-spec-reference.csv` + `examples/README.md` are the BI team's guide to writing a spec;
+`tests/reference.test.js` keeps each row doing what its Note says.
 
 `dev/e2e/`: `fake-inspector.mjs` mimics the real relay on :4040 (`ENVELOPE=1` wraps messages).
 `drive.mjs` drives Chromium over CDP (port 9333): it opens the inspector page, opens `panel.html`
@@ -94,8 +96,12 @@ Add to spec, and the panel rebuilding on reopen.
 ## Not done yet
 
 1. ~~Run against the real inspector~~: done 2026-12-24 (`flutter build web`, `dart run bin/relay_server.dart`,
-   `REAL=1 bash dev/e2e/run.sh`). The hook catches Flutter's `web_socket_channel` socket. Not yet done:
-   a real phone in Test mode (only `drive.mjs`'s synthetic events so far).
+   `REAL=1 bash dev/e2e/run.sh`). The hook catches Flutter's `web_socket_channel` socket.
+   ~~Real phone~~: done 2026-12-24 with a revamp debug build (iimjobs-flutter master, `TESTING_MODE = true`,
+   `flutter build apk --debug --flavor iimjobs -t lib/main_iimjobs.dart`) over `adb reverse tcp:4040 tcp:4040`
+   and app IP 127.0.0.1. The Play build 7.4.20 is pre-revamp: its events carry no params, so they all go
+   to Unknown. The app connects only at launch and never reconnects: after a relay restart or USB drop,
+   redo `adb reverse` and force-stop/reopen the app. Office Wi-Fi blocks phone-to-PC, so use USB.
 2. `events.json` from the inspector could be imported as rules (`requiredParams` would become `"*"` rules). Not asked for yet.
 3. Reset/Finish/Lock markers are lost when the panel closes (events come back from the bridge buffer).
 

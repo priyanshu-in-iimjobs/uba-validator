@@ -55,7 +55,7 @@ event's real `pageName`s, which the sheet doesn't give. One row per event: `acti
 `re:^(A|B)$`, `$var` parts become `.+`, `[source]` (optional) is skipped.
 
 Kept in the browser (`chrome.storage.local`). Share it through git: **Export JSON** →
-commit `uba-specs.json` → teammates **Import JSON**. See `examples/` for both formats.
+commit `uba-specs.json` → teammates **Import JSON**. See `examples/` for both formats; [examples/README.md](examples/README.md) is the guide to writing a spec, with a worked reference file (`examples/uba-spec-reference.csv`).
 
 Each expected event has params, written as rules:
 
