@@ -6,14 +6,30 @@ or the app, and it runs in the same tab.
 
 Full design, accuracy notes and rationale: the "UBA Validator Chrome extension: implementation guide" doc.
 
-## Install (once per tester)
+## Install (testers)
 
-1. `git clone` this repo.
-2. Chrome → `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick the `extension/` folder.
-3. If your inspector is not on `localhost`, `127.0.0.1` or `10.111.0.64`, add its host to the three
-   host lists in `extension/manifest.json` (any port matches), then press **Reload** on the extension.
+Testers get a zip, not this repo. Its `INSTALL.txt` says the same as here:
 
-To update: `git pull`, then **Reload** on `chrome://extensions`, then reload the inspector tab.
+1. Unzip `uba-validator-<version>.zip` into a folder you keep (it holds a `uba-validator` folder).
+2. Chrome → `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick `uba-validator`.
+3. Open the inspector, reload it, click the extension icon. The baseline is already inside.
+
+To update: unzip the newer zip into the **same** place, **Reload** on `chrome://extensions`, reload the
+inspector tab. The panel footer shows the version (`v0.1.1 · baseline 92 events`). Unzipping somewhere
+else makes Chrome treat it as a new extension, which starts without the tester's feature events.
+
+The inspector must be on `localhost`, `127.0.0.1` or `10.111.0.64` (any port); another host has to be
+added to the three host lists in `extension/manifest.json` before building.
+
+## Releasing a build (owner)
+
+```bash
+# 1. if the baseline sheet changed: rebuild extension/baseline.csv (see "Screen memory" below)
+node pack.mjs          # 2. bumps the version, writes dist/uba-validator-<version>.zip
+git commit -am "Release v<version>" && git push   # 3. so the next build counts on from here
+```
+
+Then share the zip with the testers (Drive, Slack). `dist/` is git-ignored.
 
 ## Use
 
@@ -55,7 +71,7 @@ UBA events; a plain debug build does not) and this repo checked out next to it
 The same marking works on any saved run, e.g. a manual run's **Export raw** file:
 
 ```bash
-node mark.mjs sheet.csv uba-raw-<time>.jsonl [out.csv] [--ignore sessionUsername]
+node mark.mjs sheet.csv uba-raw-<time>.jsonl [out.csv] [--ignore sessionUsername] [--no-baseline]
 ```
 - **Lock** pins the shown screen: views stop moving the panel, and events with no `pageName` count there.
 - **Reset** clears one screen; **Reset all** starts a fresh session.
@@ -65,13 +81,23 @@ node mark.mjs sheet.csv uba-raw-<time>.jsonl [out.csv] [--ignore sessionUsername
 
 ## Screen memory (the spec)
 
-**iimjobs:** `specs/iimjobs-uba.csv` is built from the analytics sheet ("UBA Events - iimjobs revamp"):
-**Import CSV** it once. `specs/sheet-vs-code.md` lists where the sheet and the app disagree; those
-show as Wrong params or Unexpected in the panel. After the sheet changes, save it as CSV and run:
+**iimjobs baseline, built in:** `extension/baseline.csv` holds the UBA events every screen already
+sends, built from the analytics sheet **"Current Uba Events"** (Excel). The panel loads it by itself:
+**testers never import it**, and its rows are tagged *baseline*. When a newer baseline arrives (a
+newer zip, then **Reload** on `chrome://extensions`), the panel merges it in and keeps each tester's own
+events and deletions. `specs/sheet-vs-code.md` lists where the sheet and the app disagree; those
+show as Wrong params or Unexpected in the panel.
+
+**A new feature:** import a sheet with only its new events, in the **Sample CSV** format. Its rows are
+added to their screens next to the baseline, and everything is checked together. Delete baseline
+events the feature makes irrelevant with the row's **Delete** button. **Export results** marks the
+feature sheet.
+
+**When the baseline sheet changes:** in Excel, File → Save as → *CSV UTF-8*, then run:
 
 ```bash
 node dev/spec-from-sheet/extract.mjs ../iimjobs-flutter/lib > code-events.json
-node dev/spec-from-sheet/convert.mjs "<sheet>.csv" code-events.json specs/iimjobs-uba.csv specs/sheet-vs-code.md
+node dev/spec-from-sheet/convert.mjs "<sheet>.csv" code-events.json extension/baseline.csv specs/sheet-vs-code.md
 ```
 
 The sheet is the source of truth for params and allowed values; the app code only supplies each

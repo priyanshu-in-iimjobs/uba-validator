@@ -1,9 +1,16 @@
 // Analytics sheet (UBA sections) + code-events.json -> the extension's spec CSV, and a report of
 // sheet-vs-code differences. Usage: node convert.mjs <sheet.csv> <code-events.json> <out.csv> <report.md>
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { join as joinPath } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseCsv } from '../../extension/csv.js';
 const [sheetPath, codePath, outPath, reportPath] = process.argv.slice(2);
 const code = JSON.parse(readFileSync(codePath, 'utf8'));
+// every .dart file under lib/ next to code-events.json's source, for the "not found at all" check
+const libDir = process.env.APP_LIB ?? new URL('../../../iimjobs-flutter/lib/', import.meta.url);
+const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(joinPath(d, f.name)) : f.name.endsWith('.dart') ? [joinPath(d, f.name)] : []);
+let allDart = '';
+try { allDart = walk(fileURLToPath(libDir)).map(f => readFileSync(f, 'utf8')).join('\n'); } catch { /* app checkout not next to this repo */ }
 const rows = parseCsv(readFileSync(sheetPath, 'utf8'));
 
 // ---- 1. sheet rows -> {event: {params: {key: [values] | '*'}, raw, old}} (UBA sections only)
@@ -17,7 +24,9 @@ function parseParams(text) {
   // a missing comma before "key:" (e.g. "SaveAndProceed pageName:'Settings'") still starts a new param
   const tokens = splitTop(text).flatMap(t => t.split(/\s+(?=["']?\w+["']?\s*[:=])/));
   for (let t of tokens) {
-    t = t.trim(); if (!t || t.startsWith('[')) continue;                   // [source] = optional
+    t = t.trim().replace(/^[^\w"'\[]+/, '')                               // stray characters before a key
+      .replace(/^(["']?\w+["']?)\s+-\s+[^:=]*$/, '$1');                  // "jobID - integer": a note, not a value
+    if (!t || t.startsWith('[')) continue;                                   // [source] = optional
     const m = t.match(/^["']*(\w+)["']*\s*(?:[:=]\s*([\s\S]*))?$/); if (!m) continue;
     const key = m[1]; if (SKIP_KEYS.has(key)) continue;
     const vals = (m[2] ?? '').split('/').map(v => v.replace(/["'\[\]]/g, '').trim()).filter(Boolean);
@@ -102,7 +111,10 @@ const lines = ['# UBA sheet vs app code', '',
   'Made by dev/spec-from-sheet from the analytics sheet and a static read of iimjobs-flutter\'s *_uba_events.dart files.',
   'A static read misses values built at run time, so treat each line as a lead to check, not a verdict.', ''];
 const codeOnly = Object.keys(code).filter(ev => !sheet[ev] && pagesOf(ev).length);
-lines.push(`## In the sheet, sent from shared code with no fixed screen (left out of the spec; they show as Unexpected where they fire)\n`, ...notPlaced.map(e => `- ${e}`));
+// the code is searched as a whole: an event name the helper files miss may still be logged elsewhere
+const inCode = e => code[e] || allDart.includes(`'${e}'`);
+lines.push(`## In the sheet, but not found anywhere in the app code (left out of the spec; check the name)\n`, ...notPlaced.filter(e => !inCode(e)).map(e => `- ${e}`));
+lines.push(`\n## In the sheet, sent from shared code with no fixed screen (left out of the spec; they show as Unexpected where they fire)\n`, ...notPlaced.filter(inCode).map(e => `- ${e}`));
 lines.push(`\n## Sent without a pageName: checked on whichever screen the panel is on\n`, ...NO_PAGE.filter(e => sheet[e]).map(e => `- ${e} (listed on ${[...new Set(EXTRA[e].map(p => screens.find(sc => sc.pages.includes(p))?.name))].join(', ')})`));
 lines.push(`\n## Sent by the app, not in the sheet (not checked: they show as Unknown or Unexpected)\n`, ...codeOnly.map(e => `- ${e}`));
 lines.push(`\n## Values the app sends that the sheet doesn't allow (will show as Wrong params)\n`);

@@ -6,17 +6,21 @@ Category Jobs,CategoryScreen; Category,categoryPageView,actionType=*; actionSrc=
 Category Jobs,CategoryScreen; Category,filterJobListingClick,page=*; sortBy=*; filterLocation=*; filterExp=*; filterDuration=*; filterIndustry=*; location=*; minExp=*; maxExp=*; category=*; postedOn=*; method=*; industry=*; sessionUsername=*,1,,old event name
 Chat,Chat List; Chat History; Chat Book Slot; Chat Bot History,chatClick,actionSrc=re:^(SearchToggle|ArchiveToggle|ChatRow|SendMessage|InterviewAction_.+|JoinVideo|SelectDay|SelectSlot|ConfirmBooking)$,1,,
 Chat,Chat List; Chat History; Chat Book Slot; Chat Bot History,chatView,pageName=*; actionType=*; actionSrc=re:^(ChatList|ChatHistory)$; sessionUsername=*,1,,
-Course,Course Enquiry Info; Course Enquiry Reason; Similar Courses; Course Detail,courseDetailPageClick,actionSrc=re:^(EnquireNow|ViewBrochure|Submit|Cancel|ToggleCourse|AllowSimilarToggle|InfoToggle|EnquireAboutSimilar|NotNow|TrendingCourse)$; actionType=*; pageName=*; sessionUsername=*,1,,
+Course,Course Enquiry Info; Course Enquiry Reason; Similar Courses; Course Detail,courseDetailPageClick,actionSrc=re:^(EnquireNow|ViewBrochure|Submit|Cancel|ToggleCourse|AllowSimilarToggle|InfoToggle|EnquireAboutSimilar|NotNow|TrendingCourse)$; actionType=*; pageName=*; sessionUsername=*; button=*,1,,
 Course,Course Enquiry Info; Course Enquiry Reason; Similar Courses; Course Detail,courseDetailPageView,pageName=*; actionType=*; actionSrc=*; sessionUsername=*,1,,
 Diversity,Diversity; Diversity Images,diversityPageView,companyID=*; companyName=*; ref=*; sessionUsername=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
 Diversity,Diversity; Diversity Images,diversitySectionClick,page=*; section=*; companyID=*; companyName=*; sessionUsername=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
 Diversity,Diversity; Diversity Images,diversitySectionView,page=*; section=*; companyID=*; companyName=*; sessionUsername=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
+Early Applicant,Early Applicant Activation; Early Applicant Job Feed; Early Applicant Job Feed List; Early Applicant Preferences,earlyApplicantPageClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
+Early Applicant,Early Applicant Activation; Early Applicant Job Feed; Early Applicant Job Feed List; Early Applicant Preferences,earlyApplicantPageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Explore,Explore,companyLogosClick,page=*; source=*; companyId=*; companyID=*; companyName=*; tilePos=*; sessionUsername=*,1,,old event name
 Explore,Explore,companyLogosView,page=*; source=*; tileName=*; companyIDSArray=*; companyNamesArray=*; sessionUsername=*,1,,old event name
-Explore,Explore,explorePageClick,actionType=*; actionSrc=re:^(TopEmployer|DiversityEmployer|TrendingCourse|Category_Banking & Finance|PromoBanner)$; pageName=*; sessionUsername=*,1,,old event name
+Explore,Explore,explorePageClick,actionType=*; actionSrc=re:^(TopEmployer|DiversityEmployer|TrendingCourse|Category_Banking & Finance|PromoBanner)$; pageName=*; sessionUsername=*; section=*,1,,old event name
 Explore,Explore,explorePageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,old event name
 ForgotPassword,ForgotPassword,forgotPassClick,actionType=*; actionSrc=*; pageName=*,1,,
 ForgotPassword,ForgotPassword,forgotPassView,actionType=*; actionSrc=*; pageName=*,1,,
+Hirist ProMember Subscription,Hirist ProMember Subscription,hiristPromemberPageClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
+Hirist ProMember Subscription,Hirist ProMember Subscription,hiristPromemberPageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Insights,Insights,insightClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Insights,Insights,insightView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Interviews,My Interviews; Interview Detail; Interview Booking,interviewPageClick,actionSrc=re:^(Filter|FilterApply_.+|InterviewCard|BookSlot|JoinNow|CancelInterview|Reschedule|SelectDay|SelectSlot|ConfirmBooking|ConfirmReschedule)$; actionType=*; pageName=*; sessionUsername=*,1,,
@@ -26,20 +30,20 @@ Job Detail,JobDetail; JD,companyBannerView,companyID=*; companyId=*; companyName
 Job Detail,JobDetail; JD,jd_page_view_v2,page=*; pageName=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; jobPos=*; jobpos=*; rating=*; review=*; categoryID=*,1,,old event name
 Job Detail,JobDetail; JD,jdPageClick,page=*; pageName=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; section=*; screenName=*; sessionUsername=*; actionType=*; actionSrc=re:^(Apply|Save|SimilarRoles|Recruiter|Insights|CompleteProfileSheet|CompleteProfileSheet_Cancel|CompleteProfileSheet_Complete|RoundZeroSheet|RoundZeroSheet_RecordNow|RoundZeroSheet_ApplyWithout|RoundZeroSheet_Cancel)$; jobPos=*,1,,old event name
 Job Detail,JobDetail; JD,jobClick,page=*; pageName=*; jobPos=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
-Job Detail,JobDetail; JD,jobDescriptionPageView,page=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; jobPos=*; jobpos=*; rating=*; review=*; categoryID=*; ref=*; actionType=view; actionSrc=JDPage; screenName=re:^(Notification|Similar roles)$,1,,old event name
+Job Detail,JobDetail; JD,jobDescriptionPageView,page=*; pageName=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; jobPos=*; jobpos=*; rating=*; review=*; categoryID=*; ref=*; actionType=view; actionSrc=JDPage; screenName=re:^(Notification|Similar roles)$,1,,old event name
 Jobfeed,Jobfeed,jobClick,page=*; pageName=*; jobPos=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
 Jobfeed,Jobfeed,jobfeedPageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,old event name
-Jobfeed,Jobfeed,surveyClick,actionSrc=*; pageName=*; surveyId=*; clickType=*,1,,old event name
+Jobfeed,Jobfeed,surveyClick,actionType=*; actionSrc=*; pageName=*; surveyId=*; clickType=*; sessionUsername=*,1,,
 Jobfeed,Jobfeed,surveyView,actionType=*; actionSrc=*; pageName=*; surveyId=*; sessionUsername=*; source=*; page=*,1,,
 Login,Login,jsGoogleLoginClick,PageName=*; page=*; status=re:^(googleSigninFailure|googleSignupSuccess|googleSigninSuccess|googleSignupFailure)$; ref=*,1,,old event name
-Login,Login,loginPageClick,actionType=click; actionSrc=re:^(Submit|ForgotPassword|CreateAccount|Apple|Google)$; pageName=*,1,,
+Login,Login,loginPageClick,actionType=*; actionSrc=*; pageName=*; source=*,1,,
 Login,Login,loginPageView,actionType=*; actionSrc=*; pageName=*; source=*,1,,old event name
-Login Home,LoginHome,homeWithoutLoginPageClick,actionType=click; actionSrc=re:^(Login|Signup|ExploreJobs)$; pageName=*,1,,
+Login Home,LoginHome,homeWithoutLoginPageClick,actionType=*; actionSrc=*; pageName=*,1,,
 Login Home,LoginHome,homeWithoutLoginPageView,actionType=*; actionSrc=*; pageName=*,1,,old event name
 My Profile,Resume Preview; AI Portfolio; Profile,myProfilePageClick,actionType=*; actionSrc=re:^(BasicDetail|BasicDetailSave|BasicDetailCancel|CompletionBanner|PreferencesExpectedCTC|PreferencesLocation|PreferencesRoundZero|ResumeUpload|AddExperience|ExperienceCancel|ExperienceDelete|Professional Info|ProfessionalInfoSave|ProfessionalInfoCancel|Skills|SkillsSave|SkillsCancel|EditEducation|EducationCancel|EducationSave|EducationDelete|AddEducation|AddCertification|EditCertification|CertificationSave|CertificationCancel|CertificationDelete|AdditionalEdit|AdditionalInfoCancel|AdditionalInfoSave|SocialEdit|SocialEdit|SocialCancel|SocialSave|AddLanguage|LanguageCancel|LanguageSave|LanguageDelete|ProfilePicture)$; pageName=*; sessionUsername=*,1,,
 My Profile,Resume Preview; AI Portfolio; Profile,myProfilePageView,actionType=*; actionSrc=re:^(Profile|ProfileHeader|CompletionBanner|Preferences|Resume|Experience|ProfessionalInfo|Skills|Education|Certification|Contact|AdditionalInfo|SocialLinks|Language|VerifyEmail|ResumeSetup)$; pageName=*; sessionUsername=*,1,,old event name
-Notifications,Notifications,notificationsPageClick,actionSrc=NotificationRow; actionType=click; pageName=*; sessionUsername=*,1,,
-Notifications,Notifications,notificationsPageView,actionType=view; actionSrc=NotificationsPage; pageName=*; sessionUsername=*,1,,old event name
+Notifications,Notifications,notificationsPageClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
+Notifications,Notifications,notificationsPageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,old event name
 Onboarding,Resume Upload; Phone; Preferred Location; LinkedIn; Work Status; Work Experience; Notice Period; Compensation; Education; Industry And FunctionalArea; Skills; Review; Personal Details; Gender; Current Location; Total Experience; Functional Area; Industry; Additional Info; Certification,appRegistrationComplete,sessionUsername=*,1,,old event name
 Onboarding,Resume Upload; Phone; Preferred Location; LinkedIn; Work Status; Work Experience; Notice Period; Compensation; Education; Industry And FunctionalArea; Skills; Review; Personal Details; Gender; Current Location; Total Experience; Functional Area; Industry; Additional Info; Certification,onBoardingClick,actionType=*; actionSrc=re:^(Submit|Continue|Manually|SaveEducation|SaveExperience|Submit|VerifyOTP|NoticePeriod)$; pageName=*; sessionUsername=*; page=*; source=*,1,,
 Onboarding,Resume Upload; Phone; Preferred Location; LinkedIn; Work Status; Work Experience; Notice Period; Compensation; Education; Industry And FunctionalArea; Skills; Review; Personal Details; Gender; Current Location; Total Experience; Functional Area; Industry; Additional Info; Certification,onBoardingView,actionType=*; actionSrc=re:^(SignupPage|Personal Details|VerifyOTP|Upload|Manually|PreferredLocations|Education|WorkStatus|WorkExperience|Compensation|Industry And FunctionalArea|Skills|LinkedInURL|StillNeeded)$; pageName=*; sessionUsername=*,1,,
@@ -53,16 +57,16 @@ Onboarding,Resume Upload; Phone; Preferred Location; LinkedIn; Work Status; Work
 Onboarding,Resume Upload; Phone; Preferred Location; LinkedIn; Work Status; Work Experience; Notice Period; Compensation; Education; Industry And FunctionalArea; Skills; Review; Personal Details; Gender; Current Location; Total Experience; Functional Area; Industry; Additional Info; Certification,registrationResumeUploadPageView,sessionUsername=*,1,,old event name
 Onboarding,Resume Upload; Phone; Preferred Location; LinkedIn; Work Status; Work Experience; Notice Period; Compensation; Education; Industry And FunctionalArea; Skills; Review; Personal Details; Gender; Current Location; Total Experience; Functional Area; Industry; Additional Info; Certification,registrationTagsSelectionView,sessionUsername=*,1,,old event name
 Onboarding,Resume Upload; Phone; Preferred Location; LinkedIn; Work Status; Work Experience; Notice Period; Compensation; Education; Industry And FunctionalArea; Skills; Review; Personal Details; Gender; Current Location; Total Experience; Functional Area; Industry; Additional Info; Certification,tagselectionPageView,sessionUsername=*,1,,old event name
-Promember,Promember,proMembershipPageClick,source=*; page=*; sessionUsername=*; clickType=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
-Promember,Promember,proMembershipPageView,source=*; page=*; sessionUsername=*; actionType=*; actionSrc=*; essionUsername=*; pageName=*,1,,old event name
 Questionnaire,Questionnaire,questionnaireClick,actionSrc=re:^(Submit|Cancel)$; jobID=*; sessionUsername=*; pageName=*,1,,
 Questionnaire,Questionnaire,questionnaireView,actionType=view; pageName=*; jobID=*; actionSrc=*; sessionUsername=*,1,,
 Recruiter Profile,Recruiter Profile,jobClick,page=*; pageName=*; jobPos=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
-Recruiter Profile,Recruiter Profile,recruiterProfilePageView,pageName=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
+Recruiter Profile,Recruiter Profile,recruiterProfilePageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,old event name
+Resume Builder Redirect,Resume Builder Redirect,resumeBuilderPageClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
+Resume Builder Redirect,Resume Builder Redirect,resumeBuilderPageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 RoundZero,RoundZero Create; RoundZero Audio Preview; RoundZero Video Preview,roundZeroClick,actionSrc=re:^(Record|Stop|ModeSwitch|Close|Play|AddToProfile|RecordAgain)$; actionType=*; sessionUsername=*,1,,
 RoundZero,RoundZero Create; RoundZero Audio Preview; RoundZero Video Preview,roundZeroView,actionSrc=Open; pageName=*; actionType=*; sessionUsername=*,1,,
-Saved Jobs,Saved Jobs,savedJobsPageClick,actionSrc=re:^(JobCard|GoToJobFeed)$; actionType=*; pageName=*; sessionUsername=*,1,,
-Saved Jobs,Saved Jobs,savedJobsPageView,sessionUsername=*; actionSrc=SavedJobs; pageName=*; actionType=*,1,,old event name
+Saved Jobs,Saved Jobs,savedJobsPageClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
+Saved Jobs,Saved Jobs,savedJobsPageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,old event name
 Search,Search; SearchScreen,categoryPageClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*; categoryName=*; sortBy=*; filterLocation=*; filterExp=*; filterDuration=*; filterIndustry=*; location=*; minExp=*; maxExp=*; category=*; postedOn=*; method=*; industry=*,1,,
 Search,Search; SearchScreen,filterJobListingClick,page=*; sortBy=*; filterLocation=*; filterExp=*; filterDuration=*; filterIndustry=*; location=*; minExp=*; maxExp=*; category=*; postedOn=*; method=*; industry=*; sessionUsername=*,1,,old event name
 Search,Search; SearchScreen,searchResultPageClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*; query=*,1,,
@@ -72,7 +76,7 @@ Settings,Settings; Notification Settings; Privacy Settings; Account Settings; Ap
 Showcase,Showcase,showcasePageView,actionType=view; pageName=*; companyId=*; companyID=*; companyName=*; ref=*; source=*; actionSrc=*; sessionUsername=*,1,,old event name
 Showcase,Showcase,showcaseSectionClick,actionSrc=re:^(Section_.+)$; pageName=*; companyId=*; companyID=*; companyName=*; section=*; actionType=*; sessionUsername=*,1,,old event name
 Showcase,Showcase,showcaseSectionView,actionSrc=re:^(Section_.+)$; pageName=*; companyId=*; companyID=*; companyName=*; section=*; actionType=*; sessionUsername=*,1,,old event name
-SideMenu,SideMenu,sideMenuClick,,1,,
+SideMenu,SideMenu,sideMenuClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 SideMenu,SideMenu,sideMenuView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Signup,Signup,jsActionRegisterClick,source=*; page=*; pageName=*; status=*,1,,old event name
 Signup,Signup,jsGoogleLoginClick,PageName=*; page=*; status=re:^(googleSigninFailure|googleSignupSuccess|googleSigninSuccess|googleSignupFailure)$; ref=*,1,,old event name
@@ -83,9 +87,7 @@ Similar Jobs,SimilarJobs,companyBannerView,companyID=*; companyId=*; companyName
 Similar Jobs,SimilarJobs,jobClick,page=*; pageName=*; jobPos=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
 Similar Jobs,SimilarJobs,similarJobsPageClick,actionSrc=Showcase; page=*; jobPos=*; jobID=*,1,,
 Similar Jobs,SimilarJobs,similarJobsPageView,jobID=*; sessionUsername=*; actionType=view; actionSrc=SimilarJobsPage; pageName=*,1,,old event name
-Similar Jobs,SimilarJobs,surveyClick,actionSrc=*; pageName=*; surveyId=*; clickType=*,1,,old event name
+Similar Jobs,SimilarJobs,surveyClick,actionType=*; actionSrc=*; pageName=*; surveyId=*; clickType=*; sessionUsername=*,1,,
 Similar Jobs Apply,SimilarJobsApply,successApply,jobID=*; pageName=*; isBranded=*; section=*; applyCount=*; companyID=*; centralCompanyID=*; companyName=*; sessionUsername=*,1,,old event name
 Story View,Story View,storiesClick,companyID=*; storyID=*; companyName=*; clickType=*; page=*; sessionUsername=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
 Story View,Story View,storiesView,companyID=*; storyID=*; companyName=*; page=*; sessionUsername=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
-TwoFactor,TwoFactor,twoFactorClick,actionType=click; actionSrc=re:^(Verify|Resend)$; pageName=*,1,,
-TwoFactor,TwoFactor,twoFactorView,actionType=*; actionSrc=*; pageName=*,1,,

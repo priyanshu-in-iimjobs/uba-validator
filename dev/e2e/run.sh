@@ -4,7 +4,7 @@
 # Screenshots and the throwaway browser profile go to dev/e2e/out/ (git-ignored).
 # Branded Chrome 137+ ignores --load-extension, so this uses Playwright's Chromium build.
 set -u
-here="$(cd "$(dirname "$0")" && pwd)"; ext="$(cd "$here/../../extension" && pwd)"
+here="$(cd "$(dirname "$0")" && pwd)"; ext="$(cd "${EXT:-$here/../../extension}" && pwd)"   # EXT=<folder>: test an unzipped build
 chrome="${CHROME:-$(ls -d "$LOCALAPPDATA"/ms-playwright/chromium-*/chrome-win/chrome.exe 2>/dev/null | tail -1)}"
 [ -x "$chrome" ] || { echo "No Chromium found; set CHROME=path/to/chrome.exe (unbranded Chromium)"; exit 1; }
 rm -rf "$here/out"; mkdir -p "$here/out"; cd "$here/out"

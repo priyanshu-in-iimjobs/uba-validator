@@ -1,7 +1,7 @@
 // The side panel: receives frames from bridge.js, keeps the session log, draws the results and
 // edits the screen memory (spec) in chrome.storage.local.
 import { parseFrame, run, status, extraCopies } from './matcher.js';
-import { parseCsv, importRows, parseRules, ruleText, specRows, markSheet, toCsv } from './csv.js';
+import { parseCsv, importRows, parseRules, ruleText, specRows, markSheet, toCsv, baselineSpec, textVersion, withBaseline } from './csv.js';
 
 const UNKNOWN = '\u0000unknown';               // select value for the "Unknown screens" view
 const DEFAULT_PICK = ['actionType', 'actionSrc']; // params ticked by default in "Add to spec"
@@ -14,8 +14,20 @@ const show = v => v === undefined ? '(absent)' : v !== null && typeof v === 'obj
 const time = ms => new Date(ms).toLocaleTimeString();
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-let { spec } = await chrome.storage.local.get('spec');
+let { spec, baseline: meta } = await chrome.storage.local.get(['spec', 'baseline']);
+meta ??= { version: null, removed: [] };            // removed: baseline events the tester deleted, "screen|id"
+// The baseline ships in the extension: testers never import it. A new baseline file (after a git pull
+// and Reload) is merged in once, keeping the tester's own events and deletions.
+const baseText = await fetch(chrome.runtime.getURL('baseline.csv')).then(r => (r.ok ? r.text() : ''), () => '');
+if (baseText && meta.version !== textVersion(baseText)) {
+  spec = withBaseline(baselineSpec(baseText), spec, meta.removed);
+  meta.version = textVersion(baseText);
+  await chrome.storage.local.set({ spec, baseline: meta });
+}
 spec ??= { version: 1, screens: [] };
+// which build and baseline this tester has, so an update can be confirmed at a glance
+const baseCount = baseText ? baselineSpec(baseText).screens.reduce((n, s) => n + s.events.length, 0) : 0;
+document.getElementById('about').textContent = `v${chrome.runtime.getManifest().version} · baseline ${baseCount} events`;
 
 let log = [];            // {event} | {reset} | {finish} | {lock}; every result is recomputed from it
 let page = null, lastSeq = 0, lastAt = 0, ready = false;
@@ -56,6 +68,11 @@ ready = true;
 
 chrome.storage.onChanged.addListener(c => { if (c.spec) { spec = c.spec.newValue ?? { version: 1, screens: [] }; render(); } });
 const save = () => chrome.storage.local.set({ spec });
+// a deleted baseline event must stay deleted when a newer baseline is merged in
+const forget = (events, screenName) => {
+  const keys = events.filter(e => e.baseline).map(e => `${screenName}|${e.id}`);
+  if (keys.length) { meta.removed = [...new Set([...meta.removed, ...keys])]; chrome.storage.local.set({ baseline: meta }); }
+};
 const screenNamed = name => spec.screens.find(s => s.name === name);
 
 function notice(html, buttons = '') {
@@ -134,7 +151,7 @@ function screenView(screen, state, current) {
     const key = `event:${screen.name}:${e.id}`;
     return `<tr class="st-${st}">
       <td><span class="badge ${st}">${LABEL[st]}</span></td>
-      <td><b>${esc(e.event)}</b>${e.params && Object.keys(e.params).length ? `<div class="rules">${esc(ruleText(e.params))}</div>` : ''}
+      <td><b>${esc(e.event)}</b>${e.baseline ? ' <span class="muted" title="Built into the extension: the events this screen already sent before any new feature">baseline</span>' : ''}${e.params && Object.keys(e.params).length ? `<div class="rules">${esc(ruleText(e.params))}</div>` : ''}
         ${e.note ? `<div class="muted">${esc(e.note)}</div>` : ''}${why}</td>
       <td class="num" title="seen / wanted">${r?.hits ?? 0} / ${want}</td>
       <td class="acts"><button data-action="edit-event" data-name="${esc(screen.name)}" data-id="${esc(e.id)}">Edit</button>
@@ -319,6 +336,7 @@ document.addEventListener('click', async e => {
     case 'add-unknown': screenForm(null, name); return;
     case 'delete-screen':
       if (!confirmDelete(`screen:${name}`)) return;
+      forget(screenNamed(name)?.events ?? [], name);
       spec.screens = spec.screens.filter(s => s.name !== name);
       await save(); break;
     case 'new-event': eventForm(name); return;
@@ -326,6 +344,7 @@ document.addEventListener('click', async e => {
     case 'delete-event': {
       if (!confirmDelete(`event:${name}:${id}`)) return;
       const s = screenNamed(name);
+      forget(s.events.filter(x => x.id === id), name);
       s.events = s.events.filter(x => x.id !== id);
       await save(); break;
     }

@@ -133,3 +133,34 @@ export const toCsv = rows => '\uFEFF' + rows.map(r => r.map(v => {
   if (/^[=+\-@\t\r]/.test(c)) c = "'" + c;
   return /[",\r\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c;
 }).join(',')).join('\r\n') + '\r\n';
+
+// ---------- the baseline shipped in the extension (extension/baseline.csv) ----------
+
+// The baseline file as a spec; its events carry baseline: true, so the panel can tell them apart.
+export function baselineSpec(text) {
+  const spec = { version: 1, screens: [] };
+  importRows(spec, parseCsv(text));
+  for (const s of spec.screens) for (const e of s.events) e.baseline = true;
+  return spec;
+}
+
+// A short fingerprint of the baseline file: when it changes, the panel rebuilds on the new one.
+export const textVersion = text => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36) + '.' + text.length;
+
+// The spec on a (new) baseline: the baseline minus the events the tester deleted ("screen|id"),
+// plus the tester's own events from mine (imported feature rows, edits, picks). A baseline event
+// the tester edited is their own now (no baseline flag) and wins over the baseline's copy.
+export function withBaseline(base, mine, removed = []) {
+  const out = JSON.parse(JSON.stringify(base));
+  for (const s of out.screens) s.events = s.events.filter(e => !removed.includes(`${s.name}|${e.id}`));
+  for (const s of mine?.screens ?? []) {
+    const own = (s.events ?? []).filter(e => !e.baseline);
+    let t = out.screens.find(x => x.name === s.name);
+    if (!t) {
+      if ((s.events ?? []).length && !own.length) continue;     // a screen the new baseline dropped
+      out.screens.push(t = { name: s.name, pageNames: [...(s.pageNames ?? [])], events: [] });
+    } else for (const p of s.pageNames ?? []) if (!t.pageNames.includes(p)) t.pageNames.push(p);
+    for (const e of own) { const i = t.events.findIndex(x => x.id === e.id); if (i >= 0) t.events[i] = e; else t.events.push(e); }
+  }
+  return out;
+}

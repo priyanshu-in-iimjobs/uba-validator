@@ -7,7 +7,9 @@ save it as CSV. Testers import the file into the validator's side panel.
 [`uba-spec-sample.csv`](../extension/uba-spec-sample.csv) is a worked example with real iimjobs screens;
 testers can also download it from the panel's **Sample CSV** button. Each row's **Note** says which
 rule it demonstrates. Copy it as a starting point.
-The full iimjobs spec built from the analytics sheet is [`../specs/iimjobs-uba.csv`](../specs/iimjobs-uba.csv).
+The iimjobs baseline, the events every screen already sends, is built into the extension
+([`../extension/baseline.csv`](../extension/baseline.csv), from the "Current Uba Events" sheet), so nobody
+imports it. For a new feature, write a sheet with only its new events: it is checked together with the baseline.
 
 ## Columns
 

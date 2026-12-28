@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, importRows, specRows, markSheet, toCsv } from '../extension/csv.js';
+import { parseCsv, importRows, specRows, markSheet, toCsv, baselineSpec, textVersion, withBaseline } from '../extension/csv.js';
 import { parseFrame, run } from '../extension/matcher.js';
 
 const sheet = '\uFEFFScreen,PageNames,Event,Params,Min,Max,Note\r\n'
@@ -81,4 +81,28 @@ test('markSheet keeps a passed row Passed and lists later problems as notes', ()
   const { state } = run(spec, [ev({ actionSrc: 'Submit', jobName: 'PM' }), ev({ actionSrc: 'Submit' }), ev({ actionSrc: 'Submit', jobName: 'PM' })]);
   const [, row] = markSheet(sheet, spec, state, { passed: 'Passed', wrong: 'Wrong params', pending: 'Pending', missing: 'Missing' });
   assert.deepEqual(row.slice(4), ['Passed', 'Yes', '3', 'none', 'passed, but another copy had: jobName missing; fired 2 times, Max 1']);
+});
+
+test('the built-in baseline merges with the tester\'s own events and deletions', () => {
+  const v1 = 'Screen,PageNames,Event,Params\r\nLogin,Login,loginPageView,actionType=view\r\nLogin,Login,loginPageClick,actionSrc=*\r\nPromember,Promember,proView,\r\n';
+  const base1 = baselineSpec(v1);
+  assert.ok(base1.screens.every(s => s.events.every(e => e.baseline)));
+  assert.deepEqual(withBaseline(base1, undefined), base1);                    // first run: just the baseline
+
+  // the tester imports a feature row, adds an empty screen, edits one baseline event, deletes another
+  const mine = withBaseline(base1, undefined);
+  importRows(mine, parseCsv('Screen,Event,Params\r\nLogin,loginOtpClick,actionSrc=GetOtp\r\n'));
+  mine.screens.push({ name: 'Drafts', pageNames: ['Drafts'], events: [] });
+  const click = mine.screens[0].events.find(e => e.event === 'loginPageClick');
+  Object.assign(click, { note: 'edited' }); delete click.baseline;
+  const removed = [`Login|${mine.screens[0].events.find(e => e.event === 'loginPageView').id}`];
+
+  // a new baseline arrives: loginPageView's rule changed, Promember was dropped, Jobfeed is new
+  const v2 = 'Screen,PageNames,Event,Params\r\nLogin,Login,loginPageView,actionType=view\r\nLogin,Login,loginPageClick,actionSrc=*\r\nJobfeed,Jobfeed,jobfeedPageView,\r\n';
+  assert.notEqual(textVersion(v1), textVersion(v2));
+  const next = withBaseline(baselineSpec(v2), mine, removed);
+  const names = s => s.events.map(e => `${e.event}${e.baseline ? '' : '*'}${e.note ? '(' + e.note + ')' : ''}`);
+  assert.deepEqual(next.screens.map(s => s.name), ['Login', 'Jobfeed', 'Drafts']);           // Promember gone, Drafts kept
+  assert.deepEqual(names(next.screens[0]), ['loginPageClick*(edited)', 'loginOtpClick*']);    // deleted stays deleted
+  assert.deepEqual(names(next.screens[1]), ['jobfeedPageView']);
 });

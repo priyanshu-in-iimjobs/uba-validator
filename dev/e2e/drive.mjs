@@ -36,6 +36,10 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (globalThis.ch
   chrome.tabs.query = o => o?.active ? q({ url: 'http://localhost/*' }) : q(o); }` }, panel);
 await send('Page.navigate', { url: `chrome-extension://${ext}/panel.html` }, panel);
 await sleep(800);
+// A fresh profile has no spec: the built-in baseline must be there without any import.
+console.log('BASELINE ON FIRST OPEN', JSON.stringify(await evalIn(panel, `chrome.storage.local.get(['spec', 'baseline']).then(x => ({
+  screens: x.spec?.screens.length, version: x.baseline?.version, baselineRows: x.spec?.screens.flatMap(s => s.events).filter(e => e.baseline).length,
+  about: document.getElementById('about').textContent, chips: [...document.querySelectorAll('.chip')].slice(0, 4).map(c => c.textContent.replace(/\\s+/g, ' ').trim()) }))`)));
 const spec = { version: 1, screens: [
   { name: 'Login', pageNames: ['Login'], events: [
     { id: 'v', event: 'loginPageView', params: { pageName: 'Login' }, count: { min: 1 } },

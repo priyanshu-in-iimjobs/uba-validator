@@ -73,12 +73,28 @@ Design points that are easy to break:
 npm test                      # node --test "tests/*.test.js" (Node 22+; no packages)
 bash dev/e2e/run.sh           # headless end-to-end check, see below
 REAL=1 bash dev/e2e/run.sh    # same, against a real relay you started on :4040
+EXT=<unzipped>/uba-validator bash dev/e2e/run.sh   # same, on a build from the zip
+node pack.mjs                 # release: bump version, write dist/uba-validator-<v>.zip for testers
 node replay.mjs ws://localhost:4040/ws file.jsonl   # replay an "Export raw" file into a real inspector
 node mark.mjs sheet.csv events.jsonl [out.csv] [--ignore k]   # mark a sheet with a finished run (automation)
 ```
 
-`specs/iimjobs-uba.csv` is the iimjobs spec, built from the analytics sheet by `dev/spec-from-sheet/`
-(README, "Screen memory"). The user decided (2026-12-24): the **sheet is the source of truth**, and
+`extension/baseline.csv` is the iimjobs **baseline** (the events each screen already sends), **built into the
+extension** (user decision 2026-12-28: testers never import it), built by
+`dev/spec-from-sheet/` from the analytics sheet **"Current Uba Events.xlsx"** (the user's Documents
+folder; last rebuilt 2026-12-28; Excel → CSV UTF-8 first, the generator reads CSV). Earlier source:
+"UBA Events - iimjobs revamp". How it is built in: on start the panel fetches `baseline.csv`; when its
+`textVersion` differs from `chrome.storage.local` `baseline.version`, `withBaseline` rebuilds the spec as
+the new baseline minus `baseline.removed` (baseline events the tester deleted, "screen|id") plus the
+tester's own events (no `baseline: true` flag: imports, edits, picks). `mark.mjs` loads it too
+(`--no-baseline` to skip). **Testers have no repo access** (user, 2026-12-28): they get the zip from
+`node pack.mjs` (bumps the manifest patch version, writes `dist/uba-validator-<v>.zip` with INSTALL.txt;
+`zip()` there is dependency-free and tested), unzip it over the same folder and click Reload. The panel
+footer shows `v<version> · baseline <n> events`. Only the user sets the baseline. Chrome Web Store
+(auto-update) was offered and declined for now. Workflow the user set (2026-12-28): per
+feature, import a sheet of only the new events (added next to the baseline, checked together);
+remove obsolete baseline events with the panel's Delete button (no remove column in sheets);
+Export results marks only the feature sheet. (README, "Screen memory"). The user decided (2026-12-24): the **sheet is the source of truth**, and
 **one row per event** (an `actionSrc` list is one regex rule, not a row per button). Screens are groups
 of the app's `pageName`s; `convert.mjs` `EXTRA` holds page names the static read can't see.
 Never commit the sheet itself: its examples hold real user ids.

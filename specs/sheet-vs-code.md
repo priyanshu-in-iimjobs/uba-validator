@@ -3,14 +3,18 @@
 Made by dev/spec-from-sheet from the analytics sheet and a static read of iimjobs-flutter's *_uba_events.dart files.
 A static read misses values built at run time, so treat each line as a lead to check, not a verdict.
 
+## In the sheet, but not found anywhere in the app code (left out of the spec; check the name)
+
+- hiristMapPageView
+- hiristMapPageClick
+
 ## In the sheet, sent from shared code with no fixed screen (left out of the spec; they show as Unexpected where they fire)
 
 - appLaunchView
 - jobTuppleView
-- proMembershipBannerView
-- proMembershipBannerClick
 - ratingpromptClick
 - ratingpromptView
+- confidentialToggle
 
 ## Sent without a pageName: checked on whichever screen the panel is on
 
@@ -33,15 +37,11 @@ A static read misses values built at run time, so treat each line as a lead to c
 
 ## Sent by the app, not in the sheet (not checked: they show as Unknown or Unexpected)
 
-- earlyApplicantPageClick
-- earlyApplicantPageView
 - emailOtpClick
 - emailOtpResult
 - emailOtpView
 - hiristMapClick
 - hiristMapView
-- hiristPromemberPageClick
-- hiristPromemberPageView
 - jobfeedPageClick
 - liveEventPageView
 - liveEventPlaybackError
@@ -53,17 +53,17 @@ A static read misses values built at run time, so treat each line as a lead to c
 - mobileOtpResult
 - mobileOtpView
 - mobileRegistrationDetailsResult
+- proMembershipPageClick
+- proMembershipPageView
 - reactivationOtpClick
 - reactivationOtpResult
 - reactivationOtpView
-- resumeBuilderPageClick
-- resumeBuilderPageView
 - swipe_hint_shown
+- twoFactorClick
+- twoFactorView
 
 ## Values the app sends that the sheet doesn't allow (will show as Wrong params)
 
-- loginPageClick actionType: view
-- loginPageClick actionSrc: GetOtp, MobileNotRegistered, ModeToggle
 - registrationInitialPageClick actionSrc: GetOtp, ModeToggle
 - onBoardingView actionSrc: Phone, Gender, CurrentLocation, TotalExperience, AiPortfolio, NoticePeriod, FunctionalArea, Industry, AdditionalInfo, Certification
 - onBoardingClick actionSrc: Upload, SendOTP, ResendOTP, Skip, PreferredLocations, Back, AddExperience, EditExperience, DeleteExperience, CurrentCTC, ExpectedCTC, Confidential, Negotiable, AddEducation, EditEducation, DeleteEducation, Remove_$skill, SearchSkill, Gender, CurrentLocation, PreferredLocation, Compensation, WorkExperience, Education, FunctionalArea, Industry, Skills, WorkMode, LinkedIn, GitHub, Phone, Name, TotalExperience
@@ -82,5 +82,4 @@ A static read misses values built at run time, so treat each line as a lead to c
 - jdPageClick: jobName, isBranded, companyID, centralCompanyID, companyName
 - similarJobsPageClick: page, jobPos, jobID
 - settingsPageView: pageSection
-- proMembershipPageView: essionUsername
 - surveyView: source, page
