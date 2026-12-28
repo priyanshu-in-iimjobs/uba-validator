@@ -10,9 +10,22 @@ Full design, accuracy notes and rationale: the "UBA Validator Chrome extension: 
 
 Testers get a zip, not this repo. Its `INSTALL.txt` says the same as here:
 
-1. Unzip `uba-validator-<version>.zip` into a folder you keep (it holds a `uba-validator` folder).
-2. Chrome → `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick `uba-validator`.
-3. Open the inspector, reload it, click the extension icon. The baseline is already inside.
+1. Unzip `uba-validator-<version>.zip` into a folder you keep (it holds `uba-validator`, `relay` and `install.bat`).
+2. Double-click `install.bat` once: it registers `relay\relay.exe` with Chrome (no admin rights).
+3. Chrome → `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick `uba-validator`.
+4. Have adb (Android platform-tools), or drop `adb.exe` + `AdbWinApi.dll` + `AdbWinUsbApi.dll` into `relay`.
+
+Each session: plug the phone in (USB debugging), open the test build, click the extension icon. The
+panel starts the **relay helper**: the inspector's own relay as `relay.exe`, serving the inspector on
+`:4040` and running `adb reverse tcp:4040 tcp:4040` every 3 s (a replug drops it). It opens the
+inspector tab and docks beside it. The footer shows `Relay :4040 running · phone: connected · app: connected`.
+The app (iimjobs-flutter branch `feature/uba-tester-usb`) defaults to `127.0.0.1`, port 4040, web, and
+reconnects every 2 s, so nobody types an IP or restarts the app. Closing Chrome stops the relay. If a
+relay already runs on 4040 (`dart run bin/relay_server.dart`), the footer says the port is in use and
+the panel works with that one.
+
+Coming from v0.1.3 or older: v0.1.4 has a fixed extension ID (the helper only answers that ID), so
+Chrome keeps the old spec under the old ID. **Export JSON** before updating, **Import JSON** after.
 
 To update: unzip the newer zip into the **same** place, **Reload** on `chrome://extensions`, reload the
 inspector tab. The panel footer shows the version (`v0.1.1 · baseline 92 events`). Unzipping somewhere
@@ -25,7 +38,8 @@ added to the three host lists in `extension/manifest.json` before building.
 
 ```bash
 # 1. if the baseline sheet changed: rebuild extension/baseline.csv (see "Screen memory" below)
-node pack.mjs          # 2. bumps the version, writes dist/uba-validator-<version>.zip
+node pack.mjs          # 2. bumps the version, compiles relay.exe and checks it on :4041, writes the zip
+                       #    (needs dart and the inspector's build/web; INSPECTOR=<dir> to use another checkout)
 git commit -am "Release v<version>" && git push   # 3. so the next build counts on from here
 ```
 
@@ -130,6 +144,7 @@ Importing the same sheet again replaces rows instead of duplicating them.
 
 ```bash
 npm test                                            # unit tests (Node 22+, no packages)
+node helper/check.mjs path/to/relay.exe [4041]      # the relay helper as Chrome runs it; adb hidden, phone untouched
 node replay.mjs ws://<inspector host>:4040 file.jsonl   # replay an "Export raw" file into the inspector, no phone needed
 ```
 

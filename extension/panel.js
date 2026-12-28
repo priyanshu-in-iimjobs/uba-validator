@@ -66,6 +66,29 @@ if (!history) notice('This tab is not an inspector page the extension watches. O
 for (const m of [...(history ?? []), ...early].sort((a, b) => a.seq - b.seq)) onFrame(m);
 ready = true;
 
+// The relay helper (background.js): start it, show its status, and when this panel was opened on some
+// other tab, open the inspector it serves and rebind the panel to that tab.
+let opening = false;
+const relayText = r => !r ? 'Relay: starting…'
+  : r.error ? `Relay: ${/not found/i.test(r.error) ? 'helper not installed (run install.bat from the zip)' : r.error}`
+  : `Relay :${r.port} ${r.relay} · phone: ${r.phone} · app: ${r.apps ? 'connected' : 'not connected'}`;
+async function openInspector(port) {
+  const url = `http://localhost:${port}/`;
+  if (opening || tab?.url?.startsWith(url)) return;      // already on it: the notice says to reload it
+  opening = true;
+  const [open] = await chrome.tabs.query({ url: `${url}*` });
+  const t = open ? await chrome.tabs.update(open.id, { active: true }) : await chrome.tabs.create({ url });
+  if (t.status === 'complete') return location.reload();
+  chrome.tabs.onUpdated.addListener((id, info) => { if (id === t.id && info.status === 'complete') location.reload(); });
+}
+function showRelay(r) {
+  $('#relay').textContent = relayText(r);
+  if (!history && r?.port) openInspector(r.port);
+}
+chrome.storage.session.get('relay').then(x => showRelay(x.relay));
+chrome.storage.onChanged.addListener((c, area) => { if (area === 'session' && c.relay) showRelay(c.relay.newValue); });
+chrome.runtime.sendMessage({ kind: 'start-relay' });
+
 chrome.storage.onChanged.addListener(c => { if (c.spec) { spec = c.spec.newValue ?? { version: 1, screens: [] }; render(); } });
 const save = () => chrome.storage.local.set({ spec });
 // a deleted baseline event must stay deleted when a newer baseline is merged in

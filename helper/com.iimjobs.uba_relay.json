@@ -1,0 +1,7 @@
+{
+  "name": "com.iimjobs.uba_relay",
+  "description": "UBA Validator relay: serves the UBA inspector and keeps adb reverse up",
+  "path": "relay.exe",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://ojpfmibpaoobgcbdcdfdfckmggegemga/"]
+}
