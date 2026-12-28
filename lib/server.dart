@@ -24,7 +24,7 @@ class AnalyticsServer {
       // On web, connect to the same host (relay server serves both static files and WS)
       final uri = Uri.base;
       final scheme = uri.scheme == 'https' ? 'wss' : 'ws';
-      return '$scheme://${uri.host}:4040/ws';
+      return '$scheme://${uri.host}:${uri.port}/ws';   // the port the relay serves this page on
     }
     return 'ws://localhost:4040/ws';
   }
