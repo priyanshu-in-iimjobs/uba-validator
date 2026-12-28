@@ -15,9 +15,11 @@ const rows = parseCsv(readFileSync(sheetPath, 'utf8'));
 
 // ---- 1. sheet rows -> {event: {params: {key: [values] | '*'}, raw, old}} (UBA sections only)
 const SKIP_KEYS = new Set(['analyticsSource', 'otherFields']);
+// a value the sheet names by its code variable (card.wireName, the caller's source): any value passes
+const VARIABLE = /^(\w+\.\w+|source)$/;
 const ANY_VALUE = new Set(['pageName', 'sessionUsername']); // the screen already checks pageName; usernames differ per tester
 const splitTop = s => { const r = []; let d = 0, cur = '';
-  for (const c of s) { if (c === '[') d++; else if (c === ']') d--; else if (c === ',' && d === 0) { r.push(cur); cur = ''; continue; } cur += c; }
+  for (const c of s) { if (c === '[' || c === '{') d++; else if (c === ']' || c === '}') d--; else if (c === ',' && d === 0) { r.push(cur); cur = ''; continue; } cur += c; }
   r.push(cur); return r; };
 function parseParams(text) {
   const out = {};
@@ -29,8 +31,9 @@ function parseParams(text) {
     if (!t || t.startsWith('[')) continue;                                   // [source] = optional
     const m = t.match(/^["']*(\w+)["']*\s*(?:[:=]\s*([\s\S]*))?$/); if (!m) continue;
     const key = m[1]; if (SKIP_KEYS.has(key)) continue;
-    const vals = (m[2] ?? '').split('/').map(v => v.replace(/["'\[\]]/g, '').trim()).filter(Boolean);
-    const rule = ANY_VALUE.has(key) || !vals.length ? '*' : vals;
+    if ((m[2] ?? '').trim().startsWith('{')) continue;                       // params: {jobId} | {...}: differs per button
+    const vals = (m[2] ?? '').split(/[\/|]/).map(v => v.replace(/["'\[\]]/g, '').trim()).filter(Boolean);
+    const rule = ANY_VALUE.has(key) || !vals.length || vals.some(v => VARIABLE.test(v)) ? '*' : vals;
     if (!(key in out) || out[key] === '*') out[key] = out[key] === '*' && rule !== '*' ? '*' : rule;
   }
   return out;
@@ -83,7 +86,8 @@ for (const ev of new Set([...Object.keys(code), ...Object.keys(EXTRA)])) {
 const groups = {}; for (const p in par) (groups[find(p)] ??= []).push(p);
 const NAMES = { 'Chat List': 'Chat', 'Course Enquiry Info': 'Course', 'My Interviews': 'Interviews', JobDetail: 'Job Detail',
   'RoundZero Create': 'RoundZero', LoginHome: 'Login Home', 'Resume Preview': 'My Profile', 'Personal Details': 'Onboarding',
-  'Early Applicant Activation': 'Early Applicant', SimilarJobs: 'Similar Jobs', CategoryScreen: 'Category Jobs', SimilarJobsApply: 'Similar Jobs Apply' };
+  'Early Applicant Activation': 'Early Applicant', SimilarJobs: 'Similar Jobs', CategoryScreen: 'Category Jobs', SimilarJobsApply: 'Similar Jobs Apply',
+  jobfeed: 'Year Wrap' }; // Year Wrap's events send pageName 'jobfeed', lower-case: a screen apart from Jobfeed
 const screens = Object.values(groups).map(pages => ({
   name: NAMES[pages.find(p => NAMES[p])] ?? pages.find(p => p === 'Settings') ?? pages[0], pages }));
 

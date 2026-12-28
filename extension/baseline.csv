@@ -11,6 +11,9 @@ Course,Course Enquiry Info; Course Enquiry Reason; Similar Courses; Course Detai
 Diversity,Diversity; Diversity Images,diversityPageView,companyID=*; companyName=*; ref=*; sessionUsername=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
 Diversity,Diversity; Diversity Images,diversitySectionClick,page=*; section=*; companyID=*; companyName=*; sessionUsername=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
 Diversity,Diversity; Diversity Images,diversitySectionView,page=*; section=*; companyID=*; companyName=*; sessionUsername=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
+DreamCompanies,DreamCompanies,dreamCompaniesPageClick,actionType=click; actionSrc=re:^(AddToList|Unfollow)$; companyName=*,1,,
+DreamCompanies,DreamCompanies,dreamCompaniesPageView,actionType=view; pageName=*; source=re:^(SideMenu|FeedBanner|Deeplink|TestMode)$,1,,
+DreamCompanies,DreamCompanies,jobClick,page=*; pageName=*; jobPos=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
 Early Applicant,Early Applicant Activation; Early Applicant Job Feed; Early Applicant Job Feed List; Early Applicant Preferences,earlyApplicantPageClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Early Applicant,Early Applicant Activation; Early Applicant Job Feed; Early Applicant Job Feed List; Early Applicant Preferences,earlyApplicantPageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Explore,Explore,companyLogosClick,page=*; source=*; companyId=*; companyID=*; companyName=*; tilePos=*; sessionUsername=*,1,,old event name
@@ -21,6 +24,8 @@ ForgotPassword,ForgotPassword,forgotPassClick,actionType=*; actionSrc=*; pageNam
 ForgotPassword,ForgotPassword,forgotPassView,actionType=*; actionSrc=*; pageName=*,1,,
 Hirist ProMember Subscription,Hirist ProMember Subscription,hiristPromemberPageClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Hirist ProMember Subscription,Hirist ProMember Subscription,hiristPromemberPageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
+HiristMap,HiristMap,hiristMapClick,actionSrc=re:^(Marker|Apply|GetDirections|SearchLocation|Filter|CategorySelect|Banner|JobCard|JobCardDismiss|ViewJob|SheetJobCard|NewJobsPillDismiss|CommuteFilter|CategorySheetOpen|LowJobsSubmit|LowJobsUpdatePreference)$,1,,
+HiristMap,HiristMap,hiristMapView,actionSrc=*; pageName=*,1,,
 Insights,Insights,insightClick,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Insights,Insights,insightView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,
 Interviews,My Interviews; Interview Detail; Interview Booking,interviewPageClick,actionSrc=re:^(Filter|FilterApply_.+|InterviewCard|BookSlot|JoinNow|CancelInterview|Reschedule|SelectDay|SelectSlot|ConfirmBooking|ConfirmReschedule)$; actionType=*; pageName=*; sessionUsername=*,1,,
@@ -31,10 +36,17 @@ Job Detail,JobDetail; JD,jd_page_view_v2,page=*; pageName=*; jobID=*; jobName=*;
 Job Detail,JobDetail; JD,jdPageClick,page=*; pageName=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; section=*; screenName=*; sessionUsername=*; actionType=*; actionSrc=re:^(Apply|Save|SimilarRoles|Recruiter|Insights|CompleteProfileSheet|CompleteProfileSheet_Cancel|CompleteProfileSheet_Complete|RoundZeroSheet|RoundZeroSheet_RecordNow|RoundZeroSheet_ApplyWithout|RoundZeroSheet_Cancel)$; jobPos=*,1,,old event name
 Job Detail,JobDetail; JD,jobClick,page=*; pageName=*; jobPos=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
 Job Detail,JobDetail; JD,jobDescriptionPageView,page=*; pageName=*; jobID=*; jobName=*; isBranded=*; companyID=*; centralCompanyID=*; companyName=*; jobPos=*; jobpos=*; rating=*; review=*; categoryID=*; ref=*; actionType=view; actionSrc=JDPage; screenName=re:^(Notification|Similar roles)$,1,,old event name
+Jobfeed,Jobfeed,dreamCompaniesBannerView,actionType=view; actionSrc=DreamCompaniesBanner; pageName=*,1,,
 Jobfeed,Jobfeed,jobClick,page=*; pageName=*; jobPos=*; actionType=*; actionSrc=*; sessionUsername=*,1,,old event name
 Jobfeed,Jobfeed,jobfeedPageView,actionType=*; actionSrc=*; pageName=*; sessionUsername=*,1,,old event name
+Jobfeed,Jobfeed,liveEventStoryClick,actionSrc=LiveEventBanner; pageName=*; videoID=*; isLive=*,1,,
 Jobfeed,Jobfeed,surveyClick,actionType=*; actionSrc=*; pageName=*; surveyId=*; clickType=*; sessionUsername=*,1,,
 Jobfeed,Jobfeed,surveyView,actionType=*; actionSrc=*; pageName=*; surveyId=*; sessionUsername=*; source=*; page=*,1,,
+LiveEvent,LiveEvent,liveEventPageView,actionSrc=LiveEventStory; pageName=*; videoID=*,1,,
+LiveEvent,LiveEvent,liveEventPlaybackError,actionType=error; videoID=*; reason=*,1,,
+LiveEvent,LiveEvent,liveEventTriviaAnswer,videoID=*; questionID=*; position=*; correct=*,1,,
+LiveEvent,LiveEvent,liveEventTriviaComplete,videoID=*; score=*; total=*,1,,
+LiveEvent,LiveEvent,liveEventTriviaStart,actionSrc=LiveEventTrivia; videoID=*; questionCount=*,1,,
 Login,Login,jsGoogleLoginClick,PageName=*; page=*; status=re:^(googleSigninFailure|googleSignupSuccess|googleSigninSuccess|googleSignupFailure)$; ref=*,1,,old event name
 Login,Login,loginPageClick,actionType=*; actionSrc=*; pageName=*; source=*,1,,
 Login,Login,loginPageView,actionType=*; actionSrc=*; pageName=*; source=*,1,,old event name
@@ -91,3 +103,9 @@ Similar Jobs,SimilarJobs,surveyClick,actionType=*; actionSrc=*; pageName=*; surv
 Similar Jobs Apply,SimilarJobsApply,successApply,jobID=*; pageName=*; isBranded=*; section=*; applyCount=*; companyID=*; centralCompanyID=*; companyName=*; sessionUsername=*,1,,old event name
 Story View,Story View,storiesClick,companyID=*; storyID=*; companyName=*; clickType=*; page=*; sessionUsername=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
 Story View,Story View,storiesView,companyID=*; storyID=*; companyName=*; page=*; sessionUsername=*; actionType=*; actionSrc=*; pageName=*,1,,old event name
+Year Wrap,jobfeed,yearWrapCardView,actionSrc=*; cardId=*,1,,
+Year Wrap,jobfeed,yearWrapClose,actionType=click; actionSrc=story-fullscreen,1,,
+Year Wrap,jobfeed,yearWrapDownload,actionSrc=*; cardId=*,1,,
+Year Wrap,jobfeed,yearWrapOpen,actionType=click; actionSrc=header-icon,1,,
+Year Wrap,jobfeed,yearWrapShareLinkedin,actionSrc=*; cardId=*,1,,
+Year Wrap,jobfeed,yearWrapView,actionSrc=story-fullscreen; pageName=*; source=YearWrap jobfeed story-fullscreen,1,,

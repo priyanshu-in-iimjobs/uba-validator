@@ -88,7 +88,9 @@ node mark.mjs sheet.csv events.jsonl [out.csv] [--ignore k]   # mark a sheet wit
 `extension/baseline.csv` is the iimjobs **baseline** (the events each screen already sends), **built into the
 extension** (user decision 2026-12-28: testers never import it), built by
 `dev/spec-from-sheet/` from the analytics sheet **"Current Uba Events.xlsx"** (the user's Documents
-folder; last rebuilt 2026-12-28; Excel → CSV UTF-8 first, the generator reads CSV). Earlier source:
+folder; last rebuilt 2026-12-28 from the user's pasted update (live event, Hirist map, Dream Companies, Year Wrap: 110 rows)
+against iimjobs-flutter `origin/master` of 2026-12-24, exported with `git archive` and passed as `APP_LIB`, since the local
+checkout is older and has a local change; Excel → CSV UTF-8 first, the generator reads CSV). Earlier source:
 "UBA Events - iimjobs revamp". How it is built in: on start the panel fetches `baseline.csv`; when its
 `textVersion` differs from `chrome.storage.local` `baseline.version`, `withBaseline` rebuilds the spec as
 the new baseline minus `baseline.removed` (baseline events the tester deleted, "screen|id") plus the
