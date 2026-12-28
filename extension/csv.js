@@ -38,6 +38,11 @@ const columnsOf = head => {
 };
 const getter = (at, r) => k => (at[k] >= 0 ? String(r[at[k]] ?? '').trim() : '');
 const eventId = (event, params) => `${event}|${JSON.stringify(params)}`;
+const pagesOf = get => { const p = get('pages').split(';').map(s => s.trim()).filter(Boolean); return p.length ? p : [get('screen')]; };
+// A row goes to the screen of its name, else to the screen that already answers to one of its pageNames
+// (usually the baseline's), so a feature sheet's events are caught where the app sends them.
+const screenOf = (spec, name, pages) => spec.screens.find(s => s.name === name)
+  ?? spec.screens.find(s => pages.some(p => (s.pageNames?.length ? s.pageNames : [s.name]).includes(p)));
 
 // Merges rows into spec in place and returns how many rows it used. Same Screen + Event +
 // Params replaces, so importing one sheet twice adds nothing.
@@ -49,10 +54,10 @@ export function importRows(spec, rows) {
   for (const r of body) {
     const get = getter(at, r);
     if (!get('screen') || !get('event')) continue;
-    let screen = spec.screens.find(s => s.name === get('screen'));
+    let screen = screenOf(spec, get('screen'), pagesOf(get));
     if (!screen) spec.screens.push(screen = { name: get('screen'), pageNames: [], events: [] });
     for (const p of get('pages').split(';').map(s => s.trim()).filter(Boolean))
-      if (!screen.pageNames.includes(p)) screen.pageNames.push(p);
+      if (!(screen.pageNames ??= []).includes(p)) screen.pageNames.push(p);
     const params = parseRules(get('params'));
     const id = eventId(get('event'), params);
     const expected = { id, event: get('event'), params, note: get('note'),
@@ -87,7 +92,7 @@ export function markSheet(rows, spec, state, label, ignore = []) {
   for (const r of body) {
     const get = getter(at, r);
     if (!get('screen') || !get('event')) { out.push(r); continue; }    // section titles, blank rows
-    const screen = spec.screens.find(s => s.name === get('screen'));
+    const screen = screenOf(spec, get('screen'), pagesOf(get));
     const want = Object.fromEntries(Object.entries(parseRules(get('params'))).filter(([k]) => !ignore.includes(k)));
     const e = screen?.events?.find(x => x.event === get('event') && sameRules(x.params, want));
     if (!e) { out.push([...pad(r), 'Not in spec']); continue; }       // removed in the panel since

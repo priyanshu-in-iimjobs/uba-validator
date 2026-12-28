@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "UBA Validator",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Checks the UBA events in the UBA inspector against saved screen specs, live, in a side panel.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "sidePanel"],

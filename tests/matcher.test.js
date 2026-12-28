@@ -141,3 +141,21 @@ test('two candidates with the same name: the one whose rules all pass wins', () 
   assert.equal(state.screens.Login.results.back.hits, 1);
   assert.equal(state.screens.Login.results.submit, undefined);
 });
+
+test('a feature row that tightens a baseline event is judged on its own, next to the baseline row', () => {
+  const base = { id: 'b', event: 'jobfeedPageView', params: { actionType: 'view' }, baseline: true };
+  const strict = { id: 'f', event: 'jobfeedPageView', params: { actionSrc: 're:^JobfeedPage_.+$' } };
+  const banner = { id: 'n', event: 'jobfeedPageView', params: { actionSrc: 'Banner' } };
+  const s = { screens: [{ name: 'Jobfeed', pageNames: ['Jobfeed'], events: [base, strict] }] };
+  let { state } = run(s, events(ev('jobfeedPageView', { pageName: 'Jobfeed', actionType: 'view', actionSrc: 'JobfeedPage_11-30' })));
+  assert.equal(state.screens.Jobfeed.results.b.hits, 1);                // both rows credited
+  assert.equal(state.screens.Jobfeed.results.f.hits, 1);
+  ({ state } = run(s, events(ev('jobfeedPageView', { pageName: 'Jobfeed', actionType: 'view', actionSrc: 'Feed' }))));
+  assert.equal(status(base, state.screens.Jobfeed.results.b, false), 'passed');
+  assert.equal(status(strict, state.screens.Jobfeed.results.f, false), 'wrong');   // the feature's stricter rule fails
+  // within the tester's own rows, rows stay alternatives: a copy for one button is not wrong for another
+  s.screens[0].events.push(banner);
+  ({ state } = run(s, events(ev('jobfeedPageView', { pageName: 'Jobfeed', actionType: 'view', actionSrc: 'JobfeedPage_1' }))));
+  assert.equal(state.screens.Jobfeed.results.f.hits, 1);
+  assert.equal(state.screens.Jobfeed.results.n, undefined);
+});

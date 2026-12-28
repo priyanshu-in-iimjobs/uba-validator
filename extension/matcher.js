@@ -76,12 +76,20 @@ export function apply(spec, state, event, current, locked = false) {
   const candidates = (screen.events ?? []).filter(x => x.event === event.name);
   if (!candidates.length) visit.unexpected.push(event);
   else {
-    const scored = candidates.map(c => { const d = diff(event, c);
-      return { c, d, passed: d.filter(r => r.ok).length, allOk: d.every(r => r.ok) }; });
-    const full = scored.find(x => x.allOk);
-    const best = full ?? scored.sort((a, b) => b.passed - a.passed)[0];
-    const result = (visit.results[best.c.id] ??= { hits: 0, wrong: [] });
-    if (full) result.hits++; else result.wrong.push({ event, diff: best.d });
+    // The baseline's rows and the tester's own rows (a feature sheet) are judged apart, so a feature
+    // row that tightens a baseline event gets its own verdict. Within a group, rows are alternatives
+    // (one row per button): the copy counts for every row it fully passes, else the closest one is wrong.
+    for (const group of [candidates.filter(c => c.baseline), candidates.filter(c => !c.baseline)]) {
+      if (!group.length) continue;
+      const scored = group.map(c => { const d = diff(event, c);
+        return { c, d, passed: d.filter(r => r.ok).length, allOk: d.every(r => r.ok) }; });
+      const full = scored.filter(x => x.allOk);
+      for (const x of full) (visit.results[x.c.id] ??= { hits: 0, wrong: [] }).hits++;
+      if (!full.length) {
+        const best = scored.sort((a, b) => b.passed - a.passed)[0];
+        (visit.results[best.c.id] ??= { hits: 0, wrong: [] }).wrong.push({ event, diff: best.d });
+      }
+    }
   }
   return locked ? current : isView ? screen : current;
 }

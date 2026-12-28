@@ -106,3 +106,14 @@ test('the built-in baseline merges with the tester\'s own events and deletions',
   assert.deepEqual(names(next.screens[0]), ['loginPageClick*(edited)', 'loginOtpClick*']);    // deleted stays deleted
   assert.deepEqual(names(next.screens[1]), ['jobfeedPageView']);
 });
+
+test('a feature row under another Screen name joins the screen that already has its pageName, and is marked there', () => {
+  const spec = baselineSpec('Screen,PageNames,Event,Params\r\nJob Detail,JobDetail; JD,jdPageClick,actionType=*\r\n');
+  const sheet = parseCsv('Screen,PageNames,Event,Params\r\nJD screen,JD,jdShareClick,actionSrc=Share\r\nJobDetail,,jdPageClick,actionSrc=Apply\r\n');
+  assert.equal(importRows(spec, sheet), 2);
+  assert.deepEqual(spec.screens.map(s => `${s.name}:${s.events.length}`), ['Job Detail:3']);
+  const ev = (eventName, params) => ({ event: parseFrame(JSON.stringify({ type: 'analytics', eventName, params: { pageName: 'JobDetail', ...params } }))[0] });
+  const { state } = run(spec, [ev('jdShareClick', { actionSrc: 'Share' }), ev('jdPageClick', { actionType: 'click', actionSrc: 'Save' })]);
+  const out = markSheet(sheet, spec, state, { passed: 'Passed', wrong: 'Wrong params', pending: 'Pending', missing: 'Missing' });
+  assert.deepEqual(out.slice(1).map(r => r[4]), ['Passed', 'Wrong params']);   // the baseline's looser row passes alone
+});

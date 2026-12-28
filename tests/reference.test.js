@@ -16,33 +16,18 @@ const judge = (...events) => {
 };
 
 test('the reference imports every row into its screens', () => {
-  assert.equal(used, 11);
-  assert.deepEqual(spec.screens.map(s => s.name), ['Login Home', 'Login', 'TwoFactor', 'Jobfeed', 'Job Detail', 'Applied Jobs']);
-  assert.deepEqual(spec.screens.find(s => s.name === 'Job Detail').pageNames, ['JobDetail', 'JD']);
+  assert.equal(used, 4);
+  assert.deepEqual(spec.screens.map(s => s.name), ['Jobfeed', 'Login']);
 });
 
 test('each rule in the reference does what its Note says', () => {
   const r = judge(
-    ev('homeWithoutLoginPageView', { actionType: 'view', actionSrc: 'LoginHomePage', pageName: 'LoginHome' }),
-    ev('homeWithoutLoginPageClick', { actionType: 'click', actionSrc: 'ExploreJobs', pageName: 'LoginHome' }),
     ev('loginPageView', { actionType: 'view', actionSrc: 'LoginPage', pageName: 'Login', sessionUsername: '42' }),
-    ev('twoFactorView', { actionType: 'view', actionSrc: 'TwoFactorPage', pageName: 'TwoFactor' }),
-    ev('twoFactorClick', { actionType: 'click', actionSrc: 'Verify', pageName: 'TwoFactor' }),
-    ev('twoFactorClick', { actionType: 'click', actionSrc: 'Verify', pageName: 'TwoFactor' }),
     ev('jobfeedPageView', { actionType: 'view', pageName: 'Jobfeed', sessionUsername: '42' }),
-    ev('jobClick', { actionType: 'click', actionSrc: 'JobCard', pageName: 'Jobfeed', jobPos: 'first' }),
-    ev('jobDescriptionPageView', { actionType: 'view', actionSrc: 'JDPage', pageName: 'JD', jobID: '1' }),
-    ev('jdPageClick', { actionType: 'click', actionSrc: 'Insights', pageName: 'JobDetail', jobID: '1' }),
-    ev('appliedJobsPageView', { actionType: 'view', actionSrc: 'AppliedJobs', pageName: 'Applied Jobs' }),
-    ev('appliedJobsPageClick', { actionType: 'click', actionSrc: 'FilterChip_All', pageName: 'Applied Jobs' }));
-  assert.equal(r['Login Home|homeWithoutLoginPageView|LoginHomePage'], 'passed');                     // exact value
-  assert.equal(r['Login Home|homeWithoutLoginPageClick|re:^(Login|Signup|ExploreJobs)$'], 'passed');   // allowed values
-  assert.equal(r['Login|loginPageView|'], 'wrong');                                                   // !absent, but sent
-  assert.equal(r['TwoFactor|twoFactorClick|Verify'], 'passed');                                       // Max 1, sent twice: noted, still passed
-  assert.equal(r['TwoFactor|twoFactorClick|Resend'], 'missing');                                      // never tapped, screen left
-  assert.equal(r['Jobfeed|jobfeedPageView|'], 'passed');                                              // * with any value
-  assert.equal(r['Jobfeed|jobClick|JobCard'], 'wrong');                                               // jobPos not a number
-  assert.equal(r['Job Detail|jobDescriptionPageView|JDPage'], 'passed');                              // pageName JD ...
-  assert.equal(r['Job Detail|jdPageClick|re:^(Apply|Save|SimilarRoles|Insights|Recruiter|Share)$'], 'passed'); // ... and JobDetail
-  assert.equal(r['Applied Jobs|appliedJobsPageClick|re:^(FilterChip_.+|JobCard|Chat|FollowUp)$'], 'passed'); // .+ part
+    ev('jobfeedPageClick', { actionType: 'click', actionSrc: 'Filter', pageName: 'Jobfeed' }),
+    ev('jobClick', { actionType: 'click', actionSrc: 'JobCard', pageName: 'Jobfeed' }));
+  assert.equal(r['Login|loginPageView|'], 'wrong');                                         // !absent, but sent
+  assert.equal(r['Jobfeed|jobfeedPageView|'], 'passed');                                    // exact value, and * with any value
+  assert.equal(r['Jobfeed|jobfeedPageClick|re:^(Search|Filter|Banner)$'], 'passed');        // any one of the listed values
+  assert.equal(r['Jobfeed|jobClick|JobCard'], 'wrong');                                     // all rules must pass: jobID not sent
 });

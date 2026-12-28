@@ -60,6 +60,12 @@ Design points that are easy to break:
 - **Once passed, always passed** (user decision 2026-12-24, replacing "any wrong copy wins"): `status()` is
   Passed as soon as hits >= Min. Later bad copies and copies beyond Max are kept and shown as notes
   (`extraCopies`): under the row in the panel, in Wrong values in the marked sheet. There is no Duplicate status.
+- **Baseline rows and the tester's own rows are judged apart** (`apply`): a copy counts for every row it
+  fully passes in each group, else the closest row of that group gets it as wrong. So a feature row that
+  tightens a baseline event gets its own verdict, while rows within one group stay alternatives (per button).
+- **An imported row joins the screen of its name, else the screen that already has one of its pageNames**
+  (`screenOf` in csv.js, used by import and Export results), so a feature sheet's own Screen names can't
+  split a pageName across two screens (`screenFor` would only ever pick the first).
 - **Forms live in `#form`, outside `#main`**, because `#main` is redrawn on every event and would wipe typing.
 - In panel.js, everything `render()` touches must be declared **before** the history replay
   (top-level `await`). A `let` after it caused a TDZ crash when the panel reopened mid-session.

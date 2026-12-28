@@ -1,12 +1,5 @@
-﻿Screen,PageNames,Event,Params,Min,Max,Note
-Login Home,LoginHome,homeWithoutLoginPageView,actionType=view; actionSrc=LoginHomePage; pageName=LoginHome,1,,"Exact value: the param must equal this text, same capitals. Leave Max empty for views: the app re-sends a view when it returns to the foreground."
-Login Home,LoginHome,homeWithoutLoginPageClick,actionType=click; actionSrc=re:^(Login|Signup|ExploreJobs)$; pageName=LoginHome,1,,Allowed values: re:^(A|B|C)$ passes for any one of them. One row covers every button that sends this event.
-Login,Login,loginPageView,actionType=view; pageName=Login; sessionUsername=!absent,1,,"!absent: the param must NOT be sent. Nobody is logged in yet, so there is no sessionUsername."
-TwoFactor,TwoFactor,twoFactorClick,actionType=click; actionSrc=Verify,1,1,One row per button (Verify). Max 1: a second Verify is noted (fired 2 times, Max 1) but the row stays Passed.
-TwoFactor,TwoFactor,twoFactorClick,actionType=click; actionSrc=Resend,1,,One row per button (Resend). Each row is a checklist item: Missing if the tester never taps it. Use this style only when every button must be tested.
-Jobfeed,Jobfeed,jobfeedPageView,actionType=view; pageName=Jobfeed; sessionUsername=*,1,,"* : must be sent and not empty, any value. Use it for ids and names that differ per user or per job."
-Jobfeed,Jobfeed,jobClick,actionType=click; actionSrc=JobCard; jobPos=re:^\d+$,1,,"Pattern: re:^\d+$ means jobPos must be a whole number (0, 1, 12 ...)."
-Job Detail,JobDetail; JD,jobDescriptionPageView,actionType=view; actionSrc=JDPage; jobID=*,1,,"PageNames: one screen can answer to several pageName values, separated by ; . Job detail sends JD with its views and JobDetail with its clicks."
-Job Detail,JobDetail; JD,jdPageClick,actionType=click; actionSrc=re:^(Apply|Save|SimilarRoles|Insights|Recruiter|Share)$; jobID=*,1,,Several rules on one row: all of them must pass.
-Applied Jobs,Applied Jobs,appliedJobsPageView,actionType=view; actionSrc=AppliedJobs,1,,"Spaces in values are fine (this screen's pageName is ""Applied Jobs""). Params not listed are not checked."
-Applied Jobs,Applied Jobs,appliedJobsPageClick,actionType=click; actionSrc=re:^(FilterChip_.+|JobCard|Chat|FollowUp)$,1,,".+ inside re: matches any text: FilterChip_.+ passes FilterChip_All, FilterChip_Shortlisted and so on."
+﻿Screen,PageNames,Event,Params,Note
+Jobfeed,Jobfeed,jobfeedPageView,actionType=view; sessionUsername=*,"One row per event. actionType=view: must be exactly ""view"". sessionUsername=*: must be sent, any value."
+Jobfeed,Jobfeed,jobfeedPageClick,actionType=click; actionSrc=re:^(Search|Filter|Banner)$,re:^(A|B|C)$ means any one of A B C. One row covers all three buttons.
+Jobfeed,Jobfeed,jobClick,actionType=click; actionSrc=JobCard; jobID=*,"Several rules on one row: all must pass. Params you don't list are not checked."
+Login,Login,loginPageView,actionType=view; sessionUsername=!absent,!absent: the param must NOT be sent (nobody is logged in yet).

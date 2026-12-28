@@ -4,9 +4,9 @@ The UBA Validator checks every UBA event the app sends during a test against a s
 events each screen must send, and what their params must contain. You write the spec in Excel and
 save it as CSV. Testers import the file into the validator's side panel.
 
-[`uba-spec-sample.csv`](../extension/uba-spec-sample.csv) is a worked example with real iimjobs screens;
-testers can also download it from the panel's **Sample CSV** button. Each row's **Note** says which
-rule it demonstrates. Copy it as a starting point.
+[`uba-spec-sample.csv`](../extension/uba-spec-sample.csv) is a short example of a feature sheet (four rows);
+testers can also download it from the panel's **Sample CSV** button. Each row's **Note** says what its
+rule means. Copy it as a starting point; the tables below cover every rule and column.
 The iimjobs baseline, the events every screen already sends, is built into the extension
 ([`../extension/baseline.csv`](../extension/baseline.csv), from the "Current Uba Events" sheet), so nobody
 imports it. For a new feature, write a sheet with only its new events: it is checked together with the baseline.
@@ -48,6 +48,9 @@ imports it. For a new feature, write a sheet with only its new events: it is che
 - **Capitals count.** `others` and `Others` are different values. The live app sends `Others`.
 - **PageNames must match the app exactly**, spaces included (`Applied Jobs`, not `AppliedJobs`). An
   event whose `pageName` no screen lists goes to *Unknown*.
+- **A row joins the screen that already uses its pageName.** If your Screen name differs from the
+  baseline's (`Job Feed` for the baseline's `Jobfeed`), the row still lands on that screen, so its
+  event is checked wherever the tester is when the app sends it.
 - **One screen can have several pageNames.** Job detail sends `JD` with its views and `JobDetail`
   with its clicks, so its PageNames is `JobDetail; JD`.
 - **Don't list `analyticsSource`.** The validator only looks at UBA events anyway.
