@@ -38,7 +38,7 @@ test('each rule in the reference does what its Note says', () => {
   assert.equal(r['Login Home|homeWithoutLoginPageView|LoginHomePage'], 'passed');                     // exact value
   assert.equal(r['Login Home|homeWithoutLoginPageClick|re:^(Login|Signup|ExploreJobs)$'], 'passed');   // allowed values
   assert.equal(r['Login|loginPageView|'], 'wrong');                                                   // !absent, but sent
-  assert.equal(r['TwoFactor|twoFactorClick|Verify'], 'duplicate');                                    // Max 1, sent twice
+  assert.equal(r['TwoFactor|twoFactorClick|Verify'], 'passed');                                       // Max 1, sent twice: noted, still passed
   assert.equal(r['TwoFactor|twoFactorClick|Resend'], 'missing');                                      // never tapped, screen left
   assert.equal(r['Jobfeed|jobfeedPageView|'], 'passed');                                              // * with any value
   assert.equal(r['Jobfeed|jobClick|JobCard'], 'wrong');                                               // jobPos not a number

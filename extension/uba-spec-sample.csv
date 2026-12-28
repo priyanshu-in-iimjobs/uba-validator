@@ -2,7 +2,7 @@
 Login Home,LoginHome,homeWithoutLoginPageView,actionType=view; actionSrc=LoginHomePage; pageName=LoginHome,1,,"Exact value: the param must equal this text, same capitals. Leave Max empty for views: the app re-sends a view when it returns to the foreground."
 Login Home,LoginHome,homeWithoutLoginPageClick,actionType=click; actionSrc=re:^(Login|Signup|ExploreJobs)$; pageName=LoginHome,1,,Allowed values: re:^(A|B|C)$ passes for any one of them. One row covers every button that sends this event.
 Login,Login,loginPageView,actionType=view; pageName=Login; sessionUsername=!absent,1,,"!absent: the param must NOT be sent. Nobody is logged in yet, so there is no sessionUsername."
-TwoFactor,TwoFactor,twoFactorClick,actionType=click; actionSrc=Verify,1,1,One row per button (Verify). Max 1: a second Verify in the same visit shows Duplicate.
+TwoFactor,TwoFactor,twoFactorClick,actionType=click; actionSrc=Verify,1,1,One row per button (Verify). Max 1: a second Verify is noted (fired 2 times, Max 1) but the row stays Passed.
 TwoFactor,TwoFactor,twoFactorClick,actionType=click; actionSrc=Resend,1,,One row per button (Resend). Each row is a checklist item: Missing if the tester never taps it. Use this style only when every button must be tested.
 Jobfeed,Jobfeed,jobfeedPageView,actionType=view; pageName=Jobfeed; sessionUsername=*,1,,"* : must be sent and not empty, any value. Use it for ids and names that differ per user or per job."
 Jobfeed,Jobfeed,jobClick,actionType=click; actionSrc=JobCard; jobPos=re:^\d+$,1,,"Pattern: re:^\d+$ means jobPos must be a whole number (0, 1, 12 ...)."

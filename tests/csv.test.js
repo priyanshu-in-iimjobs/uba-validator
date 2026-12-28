@@ -48,7 +48,7 @@ test('markSheet returns the uploaded sheet as it was, with each event row marked
   const { state } = run(spec, [ev('loginPageView', { pageName: 'Login' }),
     ev('loginPageClick', { pageName: 'Login', actionSrc: 'ModeToggle', sessionUsername: '42' }),
     ev('loginSkipClick', { pageName: 'Login' }), ev('=1+1', { pageName: 'Nowhere' })]);
-  const out = markSheet(sheet, spec, state, { passed: 'Passed', wrong: 'Wrong params', pending: 'Pending', missing: 'Missing', duplicate: 'Duplicate' });
+  const out = markSheet(sheet, spec, state, { passed: 'Passed', wrong: 'Wrong params', pending: 'Pending', missing: 'Missing' });
   assert.deepEqual(out[0], ['Owner', 'Screen', 'Event', 'Params', 'Max', 'Status', 'Fired', 'Times fired', 'Missing params', 'Wrong values']);
   assert.deepEqual(out[1], ['BI', 'Login Flow', '', '', '']);                                  // untouched
   assert.deepEqual(out[2].slice(0, 1).concat(out[2].slice(5)), ['Asha', 'Passed', 'Yes', '1', 'none', 'none']);
@@ -71,4 +71,14 @@ test('specRows writes the spec in the import format, so a spec built in the pane
   const again = { screens: [] };
   importRows(again, rows);
   assert.deepEqual(again.screens[0].events[0].params, { actionSrc: 'Submit' });
+});
+
+test('markSheet keeps a passed row Passed and lists later problems as notes', () => {
+  const sheet = parseCsv('Screen,Event,Params,Max\r\nLogin,loginPageClick,actionSrc=Submit; jobName=*,1\r\n');
+  const spec = { screens: [] };
+  importRows(spec, sheet);
+  const ev = (params) => ({ event: parseFrame(JSON.stringify({ type: 'analytics', eventName: 'loginPageClick', params: { pageName: 'Login', ...params } }))[0] });
+  const { state } = run(spec, [ev({ actionSrc: 'Submit', jobName: 'PM' }), ev({ actionSrc: 'Submit' }), ev({ actionSrc: 'Submit', jobName: 'PM' })]);
+  const [, row] = markSheet(sheet, spec, state, { passed: 'Passed', wrong: 'Wrong params', pending: 'Pending', missing: 'Missing' });
+  assert.deepEqual(row.slice(4), ['Passed', 'Yes', '3', 'none', 'passed, but another copy had: jobName missing; fired 2 times, Max 1']);
 });

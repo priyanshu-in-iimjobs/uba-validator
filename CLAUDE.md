@@ -55,9 +55,11 @@ Design points that are easy to break:
 - An event's screen comes from **its own `pageName`**; with no pageName it goes to the current
   screen. A view (`*PageView`, or any event with `actionType: 'view'`, since the app's newer views are
   named `*View`) from a *different* screen closes the current one (pending becomes missing)
-  and starts a new visit. A repeat view of the same screen doesn't reset it (the app re-sends views on resume).
-- A row with **any** wrong-param copy stays Wrong params, even after a correct copy (user decision
-  2026-12-24: with one row per event, a later correct click must not hide a bad one). Duplicate still wins.
+  and reopens the new one. **Results add up over every visit** (user decision 2026-12-24): a revisit
+  never wipes what passed.
+- **Once passed, always passed** (user decision 2026-12-24, replacing "any wrong copy wins"): `status()` is
+  Passed as soon as hits >= Min. Later bad copies and copies beyond Max are kept and shown as notes
+  (`extraCopies`): under the row in the panel, in Wrong values in the marked sheet. There is no Duplicate status.
 - **Forms live in `#form`, outside `#main`**, because `#main` is redrawn on every event and would wipe typing.
 - In panel.js, everything `render()` touches must be declared **before** the history replay
   (top-level `await`). A `let` after it caused a TDZ crash when the panel reopened mid-session.

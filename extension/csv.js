@@ -1,7 +1,7 @@
 // CSV import: Excel's "Save as > CSV UTF-8" -> spec. Columns (any order, case ignored):
 // Screen, PageNames, Event, Params, Min, Max, Note. Only Screen and Event are required.
 // Also the results export: the uploaded sheet with each row's verdict added.
-import { status } from './matcher.js';
+import { status, extraCopies } from './matcher.js';
 
 export function parseCsv(text) {
   text = text.replace(/^\uFEFF/, '');                     // Excel's UTF-8 marker
@@ -77,7 +77,7 @@ const shown = v => v === undefined ? '(absent)' : v !== null && typeof v === 'ob
 // The uploaded sheet with this session's verdict added to every event row: Status, Fired, Times
 // fired, Missing params, Wrong values. Every original column and row is kept as it was; events no
 // row covers are added at the end. state is run(spec, log).state; label maps status() to the
-// panel's words. Each screen reports its latest visit. ignore: param names the caller removed from
+// panel's words. Results add up over every visit to a screen. ignore: param names the caller removed from
 // the spec's rules (mark.mjs --ignore), so rows still find their events.
 export function markSheet(rows, spec, state, label, ignore = []) {
   const [head = [], ...body] = rows;
@@ -95,11 +95,19 @@ export function markSheet(rows, spec, state, label, ignore = []) {
     const times = (res?.hits ?? 0) + (res?.wrong.length ?? 0);
     const order = Object.keys(want);                                   // the uploaded row's order, not storage's
     const bad = (res?.wrong.at(-1)?.diff ?? []).filter(d => !d.ok).sort((x, y) => order.indexOf(x.key) - order.indexOf(y.key));
-    const missing = bad.filter(d => d.actual === undefined && d.rule !== '!absent').map(d => d.key);
-    const wrong = bad.filter(d => !missing.includes(d.key)).map(d => `${d.key}: expected ${d.rule}, got ${shown(d.actual)}`);
-    out.push([...pad(r), visit ? label[status(e, res, state.closed.has(screen.name))] : 'Not visited',
-      !visit ? '' : times ? 'Yes' : 'No', visit ? String(times) : '',
-      times ? missing.join(', ') || 'none' : '', times ? wrong.join('; ') || 'none' : '']);
+    const isMissing = d => d.actual === undefined && d.rule !== '!absent';
+    const say = d => isMissing(d) ? `${d.key} missing` : `${d.key}: expected ${d.rule}, got ${shown(d.actual)}`;
+    const st = visit ? status(e, res, state.closed.has(screen.name)) : null;
+    let missingCol = '', wrongCol = '';
+    if (st === 'passed') {                          // a good copy had every param: later problems are notes
+      const { overMax } = extraCopies(e, res);
+      missingCol = 'none';
+      wrongCol = [bad.length ? `passed, but another copy had: ${bad.map(say).join('; ')}` : '', overMax].filter(Boolean).join('; ') || 'none';
+    } else if (times) {
+      missingCol = bad.filter(isMissing).map(d => d.key).join(', ') || 'none';
+      wrongCol = bad.filter(d => !isMissing(d)).map(say).join('; ') || 'none';
+    }
+    out.push([...pad(r), st ? label[st] : 'Not visited', !visit ? '' : times ? 'Yes' : 'No', visit ? String(times) : '', missingCol, wrongCol]);
   }
   const extra = (screenName, eventName, n, st) => {
     const r = Array(width).fill('');

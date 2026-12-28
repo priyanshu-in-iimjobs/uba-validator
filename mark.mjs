@@ -20,7 +20,7 @@ importRows(spec, rows);
 for (const s of spec.screens) for (const e of s.events) for (const k of ignore) delete e.params[k];
 const events = readFileSync(eventsPath, 'utf8').split(/\r?\n/).filter(l => l.trim()).flatMap(parseFrame);
 const { state } = run(spec, [...events.map(event => ({ event })), { finish: true }]);
-const LABEL = { pending: 'Pending', passed: 'Passed', wrong: 'Wrong params', duplicate: 'Duplicate', missing: 'Missing' };
+const LABEL = { pending: 'Pending', passed: 'Passed', wrong: 'Wrong params', missing: 'Missing' };
 const marked = markSheet(rows, spec, state, LABEL, ignore);
 writeFileSync(outPath, toCsv(marked));
 

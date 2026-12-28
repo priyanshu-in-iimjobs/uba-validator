@@ -18,7 +18,7 @@ The full iimjobs spec built from the analytics sheet is [`../specs/iimjobs-uba.c
 | **Event** | yes | The event name, exactly as the app sends it (`loginPageClick`). |
 | **Params** | no | The rules, as `key=rule; key=rule`. Params you leave out are not checked. |
 | **Min** | no | How many times the event must arrive during one visit to the screen. Default 1. |
-| **Max** | no | The most times it may arrive. Leave it empty for views: the app re-sends a view when it returns to the foreground. |
+| **Max** | no | The most times it should arrive. Going over it is noted, not failed. Leave it empty for views: the app re-sends a view when it returns to the foreground. |
 | **Note** | no | Anything the tester should know. It is shown next to the row. |
 
 ## Rules for a param
@@ -60,10 +60,11 @@ The full iimjobs spec built from the analytics sheet is [`../specs/iimjobs-uba.c
 | Status | Meaning |
 |---|---|
 | Pending | screen visited, event not seen yet |
-| Passed | seen with every rule passing, at least Min times, and never with a failing rule |
-| Wrong params | seen at least once with a failing rule; the row shows expected vs actual |
-| Duplicate | seen more than Max times |
+| Passed | seen with every rule passing, at least Min times. Once passed it stays passed for the whole test: a later bad copy, or more copies than Max, is noted but does not change it |
+| Wrong params | seen, but never yet with every rule passing; the row shows expected vs actual |
 | Missing | the tester left the screen, or pressed **Finish**, while it was still pending |
+
+Coming back to a screen reopens it; what already passed there stays passed.
 
 ## Getting your sheet back, marked
 
@@ -72,14 +73,14 @@ imported**, with all your own columns and rows unchanged, and five columns added
 
 | Column | Shows |
 |---|---|
-| **Status** | Passed, Wrong params, Duplicate, Missing, Pending, or **Not visited** if the test never reached the screen |
+| **Status** | Passed, Wrong params, Missing, Pending, or **Not visited** if the test never reached the screen |
 | **Fired** | Yes if the event arrived at least once, No if not |
 | **Times fired** | how many times it arrived |
 | **Missing params** | params the rules ask for that the event didn't send (`none` if all were there) |
-| **Wrong values** | params sent with a value the rule doesn't allow, as expected vs actual |
+| **Wrong values** | params sent with a value the rule doesn't allow, as expected vs actual. On a Passed row: notes on other copies (*passed, but another copy had: ...*, *fired 3 times, Max 1*) |
 
 An automation run produces the same file without anyone clicking: see the main README, "Automation runs".
 
 Events nobody listed are added at the end: *Unexpected* (on a known screen) and *Unknown* (a
-`pageName` no screen lists). Each screen shows its latest visit. The file can hold real values from
+`pageName` no screen lists). Results add up over every visit to a screen. The file can hold real values from
 failing params, so keep it inside the team.

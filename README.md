@@ -25,10 +25,11 @@ To update: `git pull`, then **Reload** on `chrome://extensions`, then reload the
 | Status | Meaning |
 |---|---|
 | Pending | screen visited, event not seen yet |
-| Passed | seen with every param rule passing, at least Min times, and never with a failed rule |
-| Wrong params | seen at least once with a failed rule, even if a correct copy came later; the row shows expected vs actual |
-| Duplicate | seen more than Max times |
+| Passed | seen with every param rule passing, at least Min times. **Once passed it stays passed** for the session: a later bad copy, or more copies than Max, is shown under the row as a note |
+| Wrong params | seen, but never yet with every rule passing; the row shows expected vs actual |
 | Missing | you left the screen, or pressed **Finish**, while it was still pending |
+
+Results add up over every visit to a screen: coming back to it reopens it without losing what already passed.
 
 Events no one listed show under **Unexpected on this screen** (one click: **Add to spec**).
 Events whose `pageName` no screen lists go to **Unknown** (one click: **Add screen**).
@@ -37,7 +38,7 @@ Events whose `pageName` no screen lists go to **Unknown** (one click: **Add scre
   added to each event row: **Status**, **Fired** (Yes / No / Not visited), **Times fired**, **Missing
   params** and **Wrong values** (expected vs actual). Unexpected and unknown events are added at the end.
   With no imported CSV (a spec built in the panel or loaded from JSON) it marks the spec in CSV form.
-  Each screen reports its latest visit. Like raw exports, it can hold real values from failing params
+  Results add up over every visit. Like raw exports, it can hold real values from failing params
   (ids, search text): keep it inside the team.
 - **Sample CSV** downloads a worked example of the spec format; each row's Note explains its rule.
 
@@ -48,7 +49,8 @@ session's UBA events from logcat and marks the sheet at suite end when run with 
 mvn test -P revamp-regression,local -Duba.sheet=path/to/sheet.csv     # result: test-output/uba/<sheet>-results.csv
 ```
 
-It needs a debug build (only debug builds log UBA events) and this repo checked out next to it
+It needs an app built with `AppConfig.DEBUG = true` in iimjobs-flutter (only then does the app log
+UBA events; a plain debug build does not) and this repo checked out next to it
 (`-Duba.validator=<path>` otherwise). `sessionUsername` is not checked there: logcat never carries it.
 The same marking works on any saved run, e.g. a manual run's **Export raw** file:
 

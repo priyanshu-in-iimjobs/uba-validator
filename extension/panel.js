@@ -1,12 +1,12 @@
 // The side panel: receives frames from bridge.js, keeps the session log, draws the results and
 // edits the screen memory (spec) in chrome.storage.local.
-import { parseFrame, run, status } from './matcher.js';
+import { parseFrame, run, status, extraCopies } from './matcher.js';
 import { parseCsv, importRows, parseRules, ruleText, specRows, markSheet, toCsv } from './csv.js';
 
 const UNKNOWN = '\u0000unknown';               // select value for the "Unknown screens" view
 const DEFAULT_PICK = ['actionType', 'actionSrc']; // params ticked by default in "Add to spec"
 const STALE_MS = 60_000;
-const LABEL = { pending: 'Pending', passed: 'Passed', wrong: 'Wrong params', duplicate: 'Duplicate', missing: 'Missing' };
+const LABEL = { pending: 'Pending', passed: 'Passed', wrong: 'Wrong params', missing: 'Missing' };
 
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -97,7 +97,7 @@ setInterval(drawConn, 1000);
 
 function tally(screen, state) {
   const visit = state.screens[screen.name], closed = state.closed.has(screen.name);
-  const t = { passed: 0, wrong: 0, duplicate: 0, missing: 0, pending: 0 };
+  const t = { passed: 0, wrong: 0, missing: 0, pending: 0 };
   for (const e of screen.events ?? []) t[status(e, visit?.results[e.id], closed)]++;
   return { t, visited: !!visit, unexpected: visit?.unexpected.length ?? 0 };
 }
@@ -106,7 +106,7 @@ function overview(state, current, shown) {
   if (!spec.screens.length) return '';
   const chips = spec.screens.map(s => {
     const { t, visited, unexpected } = tally(s, state);
-    const bad = t.wrong + t.duplicate + t.missing;
+    const bad = t.wrong + t.missing;
     const cls = !visited ? 'idle' : bad ? 'bad' : t.pending ? 'open' : 'good';
     return `<button class="chip ${cls}${s.name === shown ? ' shown' : ''}" data-action="view" data-name="${esc(s.name)}"
       title="${visited ? `${t.passed} passed, ${bad} failed, ${t.pending} pending, ${unexpected} unexpected` : 'not visited'}">
@@ -126,9 +126,11 @@ function screenView(screen, state, current) {
     const r = visit?.results[e.id], st = status(e, r, closed);
     const min = Number(e.count?.min ?? 1), max = e.count?.max;
     const want = max == null ? `${min}+` : max === min ? `${min}` : `${min}–${max}`;
-    const lastWrong = st !== 'passed' && st !== 'duplicate' && r?.wrong.at(-1);
-    const why = lastWrong ? `<ul class="diff">${lastWrong.diff.filter(d => !d.ok).map(d =>
-      `<li><code>${esc(d.key)}</code> expected <code>${esc(d.rule)}</code>, got <code>${esc(show(d.actual))}</code></li>`).join('')}</ul>` : '';
+    const lastWrong = r?.wrong.at(-1), { overMax } = extraCopies(e, r);
+    // on a passed row these are notes: the status stays Passed (user decision)
+    const why = (lastWrong ? `${st === 'passed' ? '<div class="muted">Another copy had:</div>' : ''}<ul class="diff">${lastWrong.diff.filter(d => !d.ok).map(d =>
+      `<li><code>${esc(d.key)}</code> expected <code>${esc(d.rule)}</code>, got <code>${esc(show(d.actual))}</code></li>`).join('')}</ul>` : '')
+      + (overMax ? `<div class="muted">${esc(overMax)}</div>` : '');
     const key = `event:${screen.name}:${e.id}`;
     return `<tr class="st-${st}">
       <td><span class="badge ${st}">${LABEL[st]}</span></td>

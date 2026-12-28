@@ -54,7 +54,7 @@ td.num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-n
 td.acts, .acts { white-space: nowrap; display: flex; gap: 4px; }
 .badge { display: inline-block; white-space: nowrap; font-size: 11px; font-weight: 600; border-radius: 4px; padding: 1px 6px; background: var(--idle-bg); }
 .badge.passed { background: var(--good-bg); color: var(--good); }
-.badge.wrong, .badge.missing, .badge.duplicate { background: var(--bad-bg); color: var(--bad); }
+.badge.wrong, .badge.missing { background: var(--bad-bg); color: var(--bad); }
 .rules { font: 12px ui-monospace, Consolas, monospace; color: var(--muted); word-break: break-word; }
 .diff { margin: 4px 0 0; padding-left: 16px; color: var(--bad); }
 code { font: 12px ui-monospace, Consolas, monospace; }

@@ -70,9 +70,8 @@ export function apply(spec, state, event, current, locked = false) {
   const isView = /PageView$/.test(event.name) || event.params.actionType === 'view';
   if (isView && !locked && current && current.name !== screen.name) {
     state.closed.add(current.name);                                 // pending there becomes missing
-    state.screens[screen.name] = { results: {}, unexpected: [] };  // a new visit
-    state.closed.delete(screen.name);
-  }
+    state.closed.delete(screen.name);                               // back on this screen: open again,
+  }                                                                 // its earlier results kept (user decision)
   const visit = (state.screens[screen.name] ??= { results: {}, unexpected: [] });
   const candidates = (screen.events ?? []).filter(x => x.event === event.name);
   if (!candidates.length) visit.unexpected.push(event);
@@ -105,10 +104,17 @@ export function run(spec, log) {
   return { state, current: locked ?? current, locked };
 }
 
+// Once an event has passed it stays passed for the session (user decision 2026-12-24): bad copies
+// and copies beyond Max are still recorded, and shown, but do not change the status.
 export function status(expected, result, closed) {
-  const hits = result?.hits ?? 0, min = Number(expected.count?.min ?? 1), max = expected.count?.max;
-  if (max != null && hits > max) return 'duplicate';
-  if (result?.wrong.length) return 'wrong';   // a later correct copy must not hide a bad one
+  const hits = result?.hits ?? 0, min = Number(expected.count?.min ?? 1);
   if (hits >= min) return 'passed';
+  if (result?.wrong.length) return 'wrong';
   return closed ? 'missing' : 'pending';
 }
+
+// Notes on a passed event's other copies, for display: bad copies and copies beyond Max.
+export const extraCopies = (expected, result) => {
+  const max = expected.count?.max, hits = result?.hits ?? 0;
+  return { wrong: result?.wrong ?? [], overMax: max != null && hits > max ? `fired ${hits} times, Max ${max}` : '' };
+};

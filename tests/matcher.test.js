@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFrame, checkRule, apply, run, status, fresh } from '../extension/matcher.js';
+import { parseFrame, checkRule, apply, run, status, fresh, extraCopies } from '../extension/matcher.js';
 
 const appMsg = (eventName, params, source = 'UBA') =>
   ({ type: 'analytics', eventName, params: { ...params, analyticsSource: source }, timestamp: '2026-12-23T10:41:07.512' });
@@ -50,23 +50,35 @@ test('a nested key is read by dotted path', () => {
   assert.equal(state.screens.Job.results.j.hits, 1);
 });
 
-test('a matching click passes, a second one is a duplicate', () => {
+test('a matching click passes; copies beyond Max are noted but it stays passed', () => {
   const state = fresh();
   apply(spec, state, ev('loginPageClick', { actionType: 'click', actionSrc: 'Submit', pageName: 'Login' }), null);
-  assert.equal(status(submit, state.screens.Login.results.submit, false), 'passed');
+  const result = state.screens.Login.results.submit;
+  assert.equal(status(submit, result, false), 'passed');
+  assert.equal(extraCopies(submit, result).overMax, '');
   apply(spec, state, ev('loginPageClick', { actionType: 'click', actionSrc: 'Submit', pageName: 'Login' }), null);
-  assert.equal(status(submit, state.screens.Login.results.submit, false), 'duplicate');
+  assert.equal(status(submit, result, false), 'passed');
+  assert.equal(extraCopies(submit, result).overMax, 'fired 2 times, Max 1');
 });
 
-test('a wrong param is recorded with its diff, and a correct copy later does not hide it', () => {
+test('a wrong param is recorded with its diff; a correct copy later makes it passed', () => {
   const state = fresh();
   apply(spec, state, ev('loginPageClick', { actionType: 'tap', actionSrc: 'Submit', pageName: 'Login' }), null);
   const result = state.screens.Login.results.submit;
   assert.equal(status(submit, result, false), 'wrong');
   assert.deepEqual(result.wrong[0].diff.find(d => !d.ok), { key: 'actionType', rule: 'click', actual: 'tap', ok: false });
   apply(spec, state, ev('loginPageClick', { actionType: 'click', actionSrc: 'Submit', pageName: 'Login' }), null);
-  assert.equal(result.hits, 1);
-  assert.equal(status(submit, result, false), 'wrong');
+  assert.equal(status(submit, result, false), 'passed');
+  assert.equal(result.wrong.length, 1);                                // the bad copy is still on record
+});
+
+test('once passed, a later wrong copy does not override it', () => {
+  const state = fresh();
+  apply(spec, state, ev('loginPageClick', { actionType: 'click', actionSrc: 'Submit', pageName: 'Login' }), null);
+  apply(spec, state, ev('loginPageClick', { actionType: 'tap', actionSrc: 'Submit', pageName: 'Login' }), null);
+  const result = state.screens.Login.results.submit;
+  assert.equal(status(submit, result, true), 'passed');
+  assert.equal(extraCopies(submit, result).wrong.length, 1);
 });
 
 test('no pageName goes to the current screen; an unknown pageName goes to unknown', () => {
@@ -96,11 +108,13 @@ test('a view not named *PageView still moves the screen when its actionType is v
     ev('homeBannerClick', { pageName: 'Home', actionType: 'click' }))).current.name, 'Login');
 });
 
-test('coming back to a screen starts a new visit', () => {
-  const { state } = run(spec, events(ev('loginPageView', { pageName: 'Login' }), ev('homePageView', { pageName: 'Home' }),
-    ev('loginPageView', { pageName: 'Login' })));
-  assert.equal(state.screens.Login.results.view.hits, 1);
-  assert.ok(!state.closed.has('Login'));
+test('coming back to a screen reopens it and keeps what passed on earlier visits', () => {
+  const { state } = run(spec, events(ev('loginPageView', { pageName: 'Login' }),
+    ev('loginPageClick', { actionType: 'click', actionSrc: 'Submit', pageName: 'Login' }),
+    ev('homePageView', { pageName: 'Home' }), ev('loginPageView', { pageName: 'Login' })));
+  assert.equal(state.screens.Login.results.view.hits, 2);              // both visits count
+  assert.ok(!state.closed.has('Login'));                              // open again: pending, not missing
+  assert.equal(status(submit, state.screens.Login.results.submit, state.closed.has('Login')), 'passed');
 });
 
 test('lock pins the screen: views do not move it, events without pageName count there', () => {
