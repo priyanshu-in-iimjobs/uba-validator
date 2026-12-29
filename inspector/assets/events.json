@@ -1,0 +1,208 @@
+{
+    "searchResultPageView": {
+        "requiredParams": [
+            "sortBy",
+            "filterLocation",
+            "filterExp",
+            "keyword",
+            "sessionUsername"
+        ]
+    },
+    "categoryPageView": {
+        "requiredParams": [
+            "categoryID",
+            "categoryName",
+            "ref",
+            "sessionUsername"
+        ]
+    },
+    "tagPageView": {
+        "requiredParams": [
+            "tagID",
+            "tagName",
+            "sessionUsername"
+        ]
+    },
+    "courseDetailPageView": {
+        "requiredParams": [
+            "refInv",
+            "refOrg",
+            "sessionUsername"
+        ]
+    },
+    "showcaseSectionClick": {
+        "requiredParams": [
+            "page",
+            "companyID",
+            "companyName",
+            "section",
+            "typeClick",
+            "sessionUsername"
+        ],
+        "valueValidation": true
+    },
+    "showcaseSectionView": {
+        "requiredParams": [
+            "page",
+            "section",
+            "companyID",
+            "companyName",
+            "sessionUsername"
+        ],
+        "valueValidation": true
+    },
+    "showcasePageView": {
+        "requiredParams": [
+            "companyID",
+            "companyName",
+            "ref",
+            "source",
+            "sessionUsername"
+        ],
+        "valueValidation": true
+    },
+    "companyLogosClick": {
+        "requiredParams": [
+            "source",
+            "companyName",
+            "page",
+            "companyID",
+            "sessionUsername"
+        ]
+    },
+    "companyCareerPageView": {
+        "requiredParams": [
+            "companyID",
+            "companyName",
+            "pageName",
+            "ref",
+            "sessionUsername"
+        ]
+    },
+    "reviewsClick": {
+        "requiredParams": [
+            "companyID",
+            "companyName",
+            "pageName",
+            "ref",
+            "sessionUsername"
+        ]
+    },
+    "jdPageViewDummy": {
+        "requiredParams": [
+            "sessionUsername"
+        ]
+    },
+    "jobDescriptionPageView": {
+        "requiredParams": [
+            "jobID",
+            "jobPos",
+            "jobName",
+            "ref",
+            "sessionUsername"
+        ]
+    },
+    "companyBannerView": {
+        "requiredParams": [
+            "companyID",
+            "companyName",
+            "page",
+            "jobID",
+            "sessionUsername"
+        ]
+    },
+    "jobClick": {
+        "requiredParams": [
+            "jobID",
+            "jobPos",
+            "page",
+            "sessionUsername"
+        ]
+    },
+    "companyLogosView": {
+        "requiredParams": [
+            "page",
+            "source",
+            "companyIDSArray",
+            "companyNamesArray",
+            "sessionUsername"
+        ]
+    },
+    "diversitySectionClick": {
+        "requiredParams": [
+            "page",
+            "companyID",
+            "companyName",
+            "section",
+            "typeClick",
+            "sessionUsername"
+        ],
+        "valueValidation": true
+    },
+    "diversitySectionView": {
+        "requiredParams": [
+            "page",
+            "companyID",
+            "companyName",
+            "section",
+            "sessionUsername"
+        ],
+        "valueValidation": true
+    },
+    "diversityPageView": {
+        "requiredParams": [
+            "companyID",
+            "companyName",
+            "ref",
+            "sessionUsername"
+        ],
+        "valueValidation": true
+    },
+    "jdPageClick": {
+        "requiredParams": [
+            "jobID",
+            "page",
+            "section",
+            "sessionUsername"
+        ]
+    },
+    "similarJobsPageView": {
+        "requiredParams": [
+            "jobID",
+            "sessionUsername"
+        ]
+    },
+    "explorePageView": {
+        "requiredParams": [
+            "sessionUsername"
+        ]
+    },
+    "storiesView": {
+        "requiredParams": [
+            "companyID",
+            "storyID",
+            "companyName",
+            "page",
+            "sessionUsername"
+        ]
+    },
+    "jobfeedPageView": {
+        "requiredParams": [
+            "sortBy",
+            "filterLocation",
+            "filterExp",
+            "location",
+            "sessionUsername"
+        ]
+    },
+    "appLaunchViewDummyBackground": {
+        "requiredParams": [
+            "sessionUsername"
+        ]
+    },
+    "appLaunchViewDummyRealTime": {
+        "requiredParams": [
+            "sessionUsername"
+        ]
+    }
+}
