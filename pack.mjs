@@ -1,10 +1,10 @@
 // Builds the zip testers install: node pack.mjs
 // Bumps the patch version in extension/manifest.json (so testers can tell versions apart), then
 // writes dist/uba-validator-<version>.zip: the extension in a uba-validator/ folder, plus INSTALL.txt,
-// install.bat and relay/ (the inspector's relay compiled to relay.exe, checked on :4041, and its web build).
+// with uba-validator/relay/ (the inspector's relay compiled to relay.exe, checked on :4041, and its web build).
 // It needs dart and the inspector's build/web (INSPECTOR=<dir>, default uba_event_tester_zip/uba_event_tester).
 // Ship a new baseline this way: rebuild extension/baseline.csv, run this, share the zip.
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, mkdtempSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, mkdtempSync, copyFileSync, cpSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execSync, execFileSync } from 'node:child_process';
@@ -42,14 +42,15 @@ const install = version => `UBA Validator ${version}
 ====================
 
 FIRST TIME
-1. Unzip this file into a folder you will keep, e.g. Documents\\UBA. It holds "uba-validator",
-   "relay" and install.bat.
-2. Double-click install.bat (once per PC; again only if you move the folder). It lets the extension
-   start the UBA inspector for you. No admin rights needed.
-3. In Chrome open chrome://extensions and turn on "Developer mode" (top right).
-4. Click "Load unpacked" and pick the "uba-validator" folder.
+1. Unzip this file into a folder you will keep, e.g. Documents\\UBA. It holds a "uba-validator" folder.
+2. In Chrome open chrome://extensions and turn on "Developer mode" (top right).
+3. Click "Load unpacked" and pick the "uba-validator" folder.
+4. Click the UBA Validator icon. The first time, the panel asks for a one-time setup: click
+   "Set up", choose "Keep" if Chrome warns about the download, and open the file. If Windows
+   asks, click "More info" -> "Run anyway". No admin rights needed. (Same thing: double-click
+   uba-validator-setup.bat inside the uba-validator folder.) Do it again only if you move the folder.
 5. Install Android platform-tools (adb) if you don't have it, or put adb.exe and its two
-   AdbWin*.dll files into the "relay" folder.
+   AdbWin*.dll files into uba-validator\\relay.
    The baseline UBA events are already inside; there is nothing to import.
 
 EACH SESSION
@@ -64,8 +65,9 @@ EACH SESSION
 3. Closing Chrome stops the inspector.
 
 UPDATING (when you get a newer zip)
-1. Unzip it into the SAME place, replacing the old files. (A different folder counts as a new
-   extension and starts empty: your imported feature events and deletions would not carry over.)
+1. Close Chrome (the relay runs from that folder), then unzip into the SAME place, replacing the
+   old files. (A different folder counts as a new extension and starts empty: your imported
+   feature events and deletions would not carry over.)
 2. chrome://extensions -> click Reload on UBA Validator, then reload the inspector tab.
    The panel footer shows the version: it should now read v${version}.
 3. Coming from v0.1.3 or older: this version has a new extension ID, so Chrome keeps your old
@@ -88,6 +90,13 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   copyFileSync(join(inspector, 'bin', 'relay_server.dart'), join(tmp, 'relay.dart'));
   execSync('dart compile exe relay.dart -o relay.exe', { cwd: tmp, stdio: 'inherit' });
   execFileSync(process.execPath, [join(root, 'helper', 'check.mjs'), join(tmp, 'relay.exe')], { cwd: inspector, stdio: 'inherit' }); // serves its build/web
+  // relay/ lives inside the extension (git-ignored there), so the repo's extension folder works like a tester's.
+  // EBUSY here: Chrome is running relay.exe from it; close Chrome and pack again.
+  const relayDir = join(ext, 'relay');
+  rmSync(relayDir, { recursive: true, force: true });
+  mkdirSync(relayDir);
+  copyFileSync(join(tmp, 'relay.exe'), join(relayDir, 'relay.exe'));
+  cpSync(web, join(relayDir, 'build', 'web'), { recursive: true });
   const manifestPath = join(ext, 'manifest.json'), manifestText = readFileSync(manifestPath, 'utf8');
   const [, a, b, c] = manifestText.match(/"version":\s*"(\d+)\.(\d+)\.(\d+)"/);
   const version = `${a}.${b}.${Number(c) + 1}`;
@@ -96,10 +105,6 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const entries = [
     { name: 'INSTALL.txt', data: install(version).replace(/\n/g, '\r\n') },
     ...walk(ext).map(f => ({ name: `uba-validator/${relative(ext, f).split('\\').join('/')}`, data: readFileSync(f) })),
-    { name: 'install.bat', data: readFileSync(join(root, 'helper', 'install.bat')) },
-    { name: 'relay/com.iimjobs.uba_relay.json', data: readFileSync(join(root, 'helper', 'com.iimjobs.uba_relay.json')) },
-    { name: 'relay/relay.exe', data: readFileSync(join(tmp, 'relay.exe')) },
-    ...walk(web).map(f => ({ name: `relay/build/web/${relative(web, f).split('\\').join('/')}`, data: readFileSync(f) })),
   ];
   mkdirSync(join(root, 'dist'), { recursive: true });
   const out = join(root, 'dist', `uba-validator-${version}.zip`);

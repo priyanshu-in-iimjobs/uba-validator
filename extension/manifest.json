@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "UBA Validator",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Checks the UBA events in the UBA inspector against saved screen specs, live, in a side panel.",
   "minimum_chrome_version": "116",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1nH7L4tRoZ3LYkiTTUG6ynjohvuK1g2S/uPf0Cm9Ck1+HxgnkZH98AhLZbh8VRstmSFDby8+7pGCnbp3YTaZcH/xeeSOE76Bj5VnvjyoVVElPC3O1LW6d4ZDRORrg1lpFPjbXmQCY1+rVJR4yjK89pNMFw/xuy9ZwF1GHHb48+yYLmSxHAb0CenRC9M7j3d0+ZqZnj5KDvx8zgmuSScBQmb6Uh5VX4oF7KubylDVAtrnAssRditrrgfGnuQx2bIrIw9sz4ILURO0Yj1UzPA9Kb2xXs2te+EiUpNCC7cXAa3TABe3LXOqsoBXWPTAtM9S5sL5egWqKRB0Z27sJzv+bQIDAQAB",

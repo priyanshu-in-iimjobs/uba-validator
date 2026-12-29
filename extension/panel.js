@@ -68,9 +68,11 @@ ready = true;
 
 // The relay helper (background.js): start it, show its status, and when this panel was opened on some
 // other tab, open the inspector it serves and rebind the panel to that tab.
-let opening = false;
+let opening = false, setupShown = false;
+const missing = r => /not found/i.test(r?.error ?? '');   // Chrome: "Specified native messaging host not found."
 const relayText = r => !r ? 'Relay: starting…'
-  : r.error ? `Relay: ${/not found/i.test(r.error) ? 'helper not installed (run install.bat from the zip)' : r.error}`
+  : missing(r) ? 'Relay: one-time setup needed (see the note at the top)'
+  : r.error ? `Relay: ${r.error}`
   : `Relay :${r.port} ${r.relay} · phone: ${r.phone} · app: ${r.apps ? 'connected' : 'not connected'}`;
 async function openInspector(port) {
   const url = `http://localhost:${port}/`;
@@ -83,11 +85,20 @@ async function openInspector(port) {
 }
 function showRelay(r) {
   $('#relay').textContent = relayText(r);
+  if (missing(r) && !setupShown) {
+    setupShown = true;
+    notice('One-time setup: let this extension start the UBA inspector. Click <b>Set up</b>, choose <b>Keep</b> if Chrome '
+      + 'warns about the download, then open the file. If Windows asks, click More info → Run anyway.',
+      '<button data-action="setup-relay">Set up</button>');
+  }
+  if (r?.port && setupShown) { setupShown = false; notice(''); }
   if (!history && r?.port) openInspector(r.port);
 }
 chrome.storage.session.get('relay').then(x => showRelay(x.relay));
 chrome.storage.onChanged.addListener((c, area) => { if (area === 'session' && c.relay) showRelay(c.relay.newValue); });
+// asked again every 3 s: picks the helper up right after setup, and restarts it if it stops
 chrome.runtime.sendMessage({ kind: 'start-relay' });
+setInterval(() => chrome.runtime.sendMessage({ kind: 'start-relay' }), 3000);
 
 chrome.storage.onChanged.addListener(c => { if (c.spec) { spec = c.spec.newValue ?? { version: 1, screens: [] }; render(); } });
 const save = () => chrome.storage.local.set({ spec });
@@ -389,10 +400,12 @@ document.addEventListener('click', async e => {
       download(`${base}-results-${stamp()}.csv`, toCsv(markSheet(sheet?.rows ?? specRows(spec), spec, run(spec, log).state, LABEL)), 'text/csv');
       return;
     }
-    case 'sample-csv': {
+    case 'sample-csv':
+    case 'setup-relay': {   // a file shipped in the extension, saved to Downloads
+      const file = action === 'sample-csv' ? 'uba-spec-sample.csv' : 'uba-validator-setup.bat';
       const a = document.createElement('a');
-      a.href = chrome.runtime.getURL('uba-spec-sample.csv');
-      a.download = 'uba-spec-sample.csv';
+      a.href = chrome.runtime.getURL(file);
+      a.download = file;
       a.click();
       return;
     }

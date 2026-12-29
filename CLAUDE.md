@@ -48,7 +48,8 @@ reference. It is git-ignored here. Read it, but don't commit it or edit it witho
 | `extension/csv.js` | CSV import (Excel "CSV UTF-8"), `parseRules` / `ruleText`, `markSheet` / `specRows` / `toCsv` (Export results: the last imported CSV, kept in `chrome.storage.local` `sheet`, comes back with Status / Fired / Times fired / Missing params / Wrong values per row; rows match spec events by event + rules in any order, not by id; cells starting `= + - @` get a `'` so Excel can't run them) |
 | `extension/panel.*` | side panel UI, spec stored in `chrome.storage.local` under `spec` |
 | `extension/background.js` | on the panel's `start-relay` message, `connectNative('com.iimjobs.uba_relay')`; the helper's status goes to `chrome.storage.session` `relay` |
-| `helper/` | `install.bat` (HKCU registry key for Chrome), `com.iimjobs.uba_relay.json` (native host manifest, allows only ID `ojpfmibpaoobgcbdcdfdfckmggegemga`), `check.mjs` (runs a relay.exe as Chrome would, adb hidden) |
+| `extension/uba-validator-setup.bat` | one-time helper registration, downloaded by the panel's Set up button (shown when Chrome says the host is not found). A cmd/PowerShell polyglot: finds the extension folder next to itself, else from `extensions.settings.<id>.path` in any Chrome profile's `Secure Preferences` / `Preferences` (old Chromium keeps it in `Preferences`), writes `%LOCALAPPDATA%\UBA Validator\com.iimjobs.uba_relay.json` (allows only ID `ojpfmibpaoobgcbdcdfdfckmggegemga`) and the HKCU key. The panel retries `start-relay` every 3 s, so it picks the helper up without a reload |
+| `helper/check.mjs` | runs a relay.exe as Chrome would, adb hidden |
 
 **Relay helper** (user decision 2026-12-28: testers just install the extension, USB phone). The inspector's
 `bin/relay_server.dart` (inspector branch `feature/validator-helper`) doubles as a Chrome native messaging
@@ -56,7 +57,7 @@ host: given a `chrome-extension://` arg it logs to stderr, sends `{port, relay, 
 3 s, keeps `adb reverse tcp:P tcp:P` up (adb: next to the exe, `%LOCALAPPDATA%\Android\Sdk`, then PATH),
 counts non-Mozilla WebSocket clients as the app, serves `build/web` next to the exe, and exits when stdin
 closes. `UBA_PORT` sets the port (default 4040); the page now connects to its own port. `pack.mjs` compiles
-it to `relay/relay.exe` and runs `check.mjs` on :4041. The manifest's `key` fixes the extension ID (the
+it into `extension/relay/` (git-ignored; with `build/web`, so the repo folder works like a tester's), runs `check.mjs` on :4041, and zips `extension/`. The manifest's `key` fixes the extension ID (the
 private key was not kept; unpacked loading doesn't need it). The app side (iimjobs-flutter branch
 `feature/uba-tester-usb`) defaults to 127.0.0.1 / 4040 / web and reconnects every 2 s.
 Testing next to a live run: use port 4041 and hide adb. On Windows a child process given an env with

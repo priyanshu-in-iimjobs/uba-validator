@@ -10,10 +10,14 @@ Full design, accuracy notes and rationale: the "UBA Validator Chrome extension: 
 
 Testers get a zip, not this repo. Its `INSTALL.txt` says the same as here:
 
-1. Unzip `uba-validator-<version>.zip` into a folder you keep (it holds `uba-validator`, `relay` and `install.bat`).
-2. Double-click `install.bat` once: it registers `relay\relay.exe` with Chrome (no admin rights).
-3. Chrome → `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick `uba-validator`.
-4. Have adb (Android platform-tools), or drop `adb.exe` + `AdbWinApi.dll` + `AdbWinUsbApi.dll` into `relay`.
+1. Unzip `uba-validator-<version>.zip` into a folder you keep (it holds a `uba-validator` folder).
+2. Chrome → `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick `uba-validator`.
+3. Click the extension icon. The first time, the panel asks for a one-time setup: **Set up** downloads
+   `uba-validator-setup.bat`; Keep it, open it (Windows may want More info → Run anyway). It finds the
+   extension's folder in Chrome's profile and registers `uba-validator\relay\relay.exe` with Chrome
+   (HKCU, no admin). The panel picks the helper up by itself within 3 s. Double-clicking the same file
+   inside the folder does the same. Again only if the folder moves.
+4. Have adb (Android platform-tools), or drop `adb.exe` + `AdbWinApi.dll` + `AdbWinUsbApi.dll` into `uba-validator\relay`.
 
 Each session: plug the phone in (USB debugging), open the test build, click the extension icon. The
 panel starts the **relay helper**: the inspector's own relay as `relay.exe`, serving the inspector on

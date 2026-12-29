@@ -10,3 +10,5 @@ dev/e2e/out/
 uba_event_tester_zip/
 # intermediate file of dev/spec-from-sheet
 code-events.json
+# built by pack.mjs: relay.exe and the inspector web build
+extension/relay/
