@@ -25,7 +25,7 @@ https://claude.ai/artifact/VmSjAeUdeitfum4zijTsMM. Its "Open questions" section 
    `lib/src/features/test_mode/testing_mode.dart`, called from `lib/src/uba/uba_sdk.dart`):
    `{"type":"analytics","eventName":"loginPageClick","params":{...,"pageName":"Login","analyticsSource":"UBA"},"timestamp":"..."}`.
    The IP and port are set in the app under Test mode > UBA Tester (default 10.111.0.64:4040, `/ws` when "web" is ticked).
-2. The inspector's relay (`uba_event_tester_zip/uba_event_tester/bin/relay_server.dart`, run with
+2. The inspector's relay (`inspector/bin/relay_server.dart`, run with
    `dart run bin/relay_server.dart` after `flutter build web`) listens on **0.0.0.0:4040**. It serves the
    web build at `/` and relays WebSocket text on **`/ws`** to *every other client, unchanged*.
    So the inspector page receives the app's message exactly as sent, with **no envelope**. That holds
@@ -35,8 +35,9 @@ https://claude.ai/artifact/VmSjAeUdeitfum4zijTsMM. Its "Open questions" section 
    and has its own per-event check (`assets/events.json`: `requiredParams` per event name, and
    company id/name `valueValidation`). It has no idea of screens; that is what this extension adds.
 
-`uba_event_tester_zip/` is the inspector's source, a separate git repo the user put here for
-reference. It is git-ignored here. Read it, but don't commit it or edit it without asking.
+`inspector/` is the inspector's source (the Analytics Tester, a Flutter web app). It was a separate repo
+(`uba_event_tester`, branch `feature/validator-helper`) until the user folded it in here on 2026-12-29
+(`git subtree`, history kept). Its own `.gitignore` keeps `build/` and `.dart_tool/` out.
 
 ## Architecture
 
@@ -52,7 +53,7 @@ reference. It is git-ignored here. Read it, but don't commit it or edit it witho
 | `helper/check.mjs` | runs a relay.exe as Chrome would, adb hidden |
 
 **Relay helper** (user decision 2026-12-28: testers just install the extension, USB phone). The inspector's
-`bin/relay_server.dart` (inspector branch `feature/validator-helper`) doubles as a Chrome native messaging
+`bin/relay_server.dart` (`inspector/`) doubles as a Chrome native messaging
 host: given a `chrome-extension://` arg it logs to stderr, sends `{port, relay, phone, apps}` frames every
 3 s, keeps `adb reverse tcp:P tcp:P` up (adb: next to the exe, `%LOCALAPPDATA%\Android\Sdk`, then PATH),
 counts non-Mozilla WebSocket clients as the app, serves `build/web` next to the exe, and exits when stdin

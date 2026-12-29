@@ -6,8 +6,6 @@ uba-raw-*.jsonl
 dist/
 *.zip
 dev/e2e/out/
-# the inspector source, a separate git repo of its own; never commit it here
-uba_event_tester_zip/
 # intermediate file of dev/spec-from-sheet
 code-events.json
 # built by pack.mjs: relay.exe and the inspector web build

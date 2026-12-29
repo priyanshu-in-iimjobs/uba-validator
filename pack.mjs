@@ -2,7 +2,7 @@
 // Bumps the patch version in extension/manifest.json (so testers can tell versions apart), then
 // writes dist/uba-validator-<version>.zip: the extension in a uba-validator/ folder, plus INSTALL.txt,
 // with uba-validator/relay/ (the inspector's relay compiled to relay.exe, checked on :4041, and its web build).
-// It needs dart and the inspector's build/web (INSPECTOR=<dir>, default uba_event_tester_zip/uba_event_tester).
+// It needs dart and the inspector's build/web (INSPECTOR=<dir>, default inspector/).
 // Ship a new baseline this way: rebuild extension/baseline.csv, run this, share the zip.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, mkdtempSync, copyFileSync, cpSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -83,7 +83,7 @@ TESTING A FEATURE
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = fileURLToPath(new URL('.', import.meta.url)), ext = join(root, 'extension');
   // The relay helper: the inspector's relay as relay.exe plus its web build, started by the extension.
-  const inspector = process.env.INSPECTOR ?? join(root, 'uba_event_tester_zip', 'uba_event_tester');
+  const inspector = process.env.INSPECTOR ?? join(root, 'inspector');
   const web = join(inspector, 'build', 'web');
   if (!existsSync(join(web, 'index.html'))) throw new Error(`No inspector web build in ${web}: run "flutter build web" there first.`);
   const tmp = mkdtempSync(join(tmpdir(), 'uba-relay-'));     // compile a copy: the inspector project stays as it is

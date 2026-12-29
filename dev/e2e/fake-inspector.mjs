@@ -1,4 +1,4 @@
-// Fake UBA inspector that behaves like the real relay (uba_event_tester bin/relay_server.dart):
+// Fake UBA inspector that behaves like the real relay (inspector/bin/relay_server.dart):
 // page at http://localhost:4040, every client on /ws, each text message forwarded unchanged to
 // every other client. Set ENVELOPE=1 to wrap messages instead, to exercise parseFrame's unwrapping.
 import http from 'node:http';
